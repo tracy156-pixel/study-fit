@@ -392,6 +392,60 @@
   .card:has(#timerDisplay) > div[style*="background:var(--bg)"] {
     background: transparent !important;
   }
+
+  @media (max-width: 760px){
+  /* 顶部按钮区：水平排，允许换行，不挤成竖排 */
+  div[style*="position: fixed"]{
+    top: 10px !important;
+    right: 10px !important;
+    left: 10px !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+  }
+  .back-btn, .theme-btn{
+    position: static !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .wrap{ padding: 50px 12px 40px !important; }
+  h1{ font-size: 18px !important; margin-top: 40px !important; }
+
+  /* 章节按钮不竖排：文字横排 */
+  button{
+    font-size: 12px !important;
+    padding: 6px 10px !important;
+    white-space: nowrap !important;
+  }
+  button.small{
+    font-size: 11px !important;
+    padding: 4px 8px !important;
+  }
+
+  /* 章节头部和进度条允许换行，不要压成竖条 */
+  .chapter-head{
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .barline{
+    grid-template-columns: 56px 1fr 28px auto auto !important;
+    gap: 5px !important;
+  }
+
+  /* 按钮组换行 */
+  .row{
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  /* 卡片间距压缩 */
+  .card{ padding: 14px !important; }
+  .subject-grid{ grid-template-columns: 1fr !important; }
+  .subject-card{ padding: 12px !important; }
+}
 </style>
 
 </head>
@@ -409,7 +463,7 @@
 
 <div class="wrap">
   <h1>各科章节与英语单词</h1>
-  <p class="sub">-I am not throwing away my shot. 390=75+75+120+120. <br>-What would you choose? 抓紧时间拼一把 or 到手三四千？要不要把BOSS下回来提醒一下你？</p>
+  <p class="sub">-I am not throwing away my shot.</p>
   <div class="status" id="status">连接中…</div>
 
   <div class="card">
@@ -1067,6 +1121,7 @@ function streakCount(){
   return count;
 }
 function renderVocab(){
+  if(!document.getElementById("vocabCal")) return;
   const t=today();
   const month=t.slice(0,7);
   const [y,m]=month.split("-").map(Number);
