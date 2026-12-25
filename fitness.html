@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运动与身体记录</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+ :root{
+  --bg:#f4f6f8; --surface:#fff; --text:#273347; --muted:#929baa; --border:#e9edf2;
+  --navy:#35445e; --green:#48a982; --green-bg:#e8f5ee; --red:#d77d7d; --red-bg:#faeeee;
+  --radius:16px; --shadow:0 5px 22px rgba(36,51,74,.045);
+  --read-fill:linear-gradient(90deg,#51ade6,#67abe0);
+  --prac-fill:linear-gradient(90deg,#66c39c,#48a982);
+  --important-color:#138ec4; --important-bg:rgba(255,111,161,0.03); --mastered-bg:rgba(255,215,0,0.08);
+}
+body.theme-orange{
+  --bg:#fff4e8; --surface:#fffaf3; --text:#4a3524; --muted:#b08d6a; --border:#f3e2cc; --navy:#7a4a1f;
+  --read-fill:linear-gradient(90deg,#ffd85e,#f5b83d); --prac-fill:linear-gradient(90deg,#f28b82,#d9534f);
+  --green-bg:#fdeceb; --red-bg:#fff0d6; --important-color:#dc980f; --important-bg:rgba(217,83,79,.04);
+  --mastered-bg:rgba(255,215,0,.12);
+}
+body.theme-pink{
+  --bg:#fff0f6; --surface:#fff9fc; --text:#4a2a3a; --muted:#b98aa5; --border:#f6dbe8; --navy:#7a3a5a;
+  --read-fill:linear-gradient(90deg,#e14eb7,#db42b0); --prac-fill:linear-gradient(90deg,#ffe27a,#f5c542);
+  --green-bg:#fdf3d9; --red-bg:#fde4ee; --important-color:#ef8bc9; --important-bg:rgba(167,123,224,.05);
+  --mastered-bg:rgba(255,215,0,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;transition:background .4s}
+.wrap{max-width:1100px;margin:0 auto;padding:30px 20px 50px;position:relative;z-index:2}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:-.5px}
+.sub{font-size:12px;color:var(--muted);margin:0 0 24px}
+.card{background:var(--surface);border:1px solid transparent;border-radius:var(--radius);padding:24px;
+  box-shadow:0 4px 6px -1px rgba(0,0,0,.02),0 12px 24px -4px rgba(36,51,74,.06),0 24px 48px -8px rgba(36,51,74,.04);
+  margin-bottom:24px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card .hint{font-size:11px;color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+select,button,input,textarea{font:inherit;border:1px solid var(--border);border-radius:9px;padding:8px 12px;background:var(--surface);color:var(--navy)}
+button{cursor:pointer;transition:.15s}
+button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.primary:hover{transform:translateY(-2px);box-shadow:0 4px 8px rgba(53,68,94,.2)}
+button.small{padding:5px 9px;font-size:11px}
+button.danger{color:var(--red);border-color:#f2dddd}
+button.undo{color:#8a7a3f;border-color:#efe6c9;background:#fdf9ef}
+.theme-btn,.back-btn{position:fixed;top:18px;z-index:50;border-radius:9px;padding:10px 16px;font-size:12px;box-shadow:var(--shadow);background:var(--navy);border:1px solid var(--navy);color:#fff}
+.theme-btn{right:18px}.back-btn{right:130px}
+.theme-btn:hover,.back-btn:hover{transform:translateY(-2px);box-shadow:0 6px 15px rgba(36,51,74,.2)}
+.status{font-size:11px;color:var(--muted);margin-bottom:18px}.status b{color:var(--green)}.status b.err{color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.field input,.field select,.field textarea{color:var(--text)}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.list-item:last-child{border-bottom:0}
+.summary{display:flex;gap:18px;font-size:12px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.summary b{color:var(--navy)}
+.msg{font-size:11px;color:var(--muted);padding:8px 0}
+.toggle-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toggle-group label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer}
+.chart-wrap{position:relative;height:280px;margin-top:10px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.metric-cell{background:rgba(0,0,0,.03);border-radius:10px;padding:10px;font-size:12px}
+.metric-cell b{display:block;font-size:15px;color:var(--navy);margin-top:2px}
+.metric-cell .delta{font-size:11px;margin-left:4px}
+.delta.down{color:var(--green)}.delta.up{color:var(--red)}
+  .fx-layer{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+  .fx-emoji{position:absolute;font-size:28px;animation:fall linear forwards;user-select:none}
+  @keyframes fall{
+    0%{transform:translateY(-10vh) rotate(0);opacity:0}
+    10%{opacity:1}
+    100%{transform:translateY(110vh) rotate(360deg);opacity:.9}
+  }
+  .fx-bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.3));
+    animation:rise linear forwards;opacity:.7}
+  @keyframes rise{
+    0%{transform:translateY(110vh) scale(.5);opacity:0}
+    20%{opacity:.8}
+    100%{transform:translateY(-10vh) scale(1.3);opacity:0}
+  }
+
+  .cheer{
+    position:fixed;left:50%;top:22%;transform:translateX(-50%) scale(.6);
+    padding:22px 38px;border-radius:26px;font-size:24px;font-weight:800;
+    color:#fff;letter-spacing:1px;z-index:9999;pointer-events:none;
+    text-shadow:0 2px 8px rgba(0,0,0,.2);white-space:nowrap;
+    animation:cheerIn .5s cubic-bezier(.2,1.4,.4,1) forwards, cheerBounce 1s .5s infinite;
+    box-shadow:0 12px 40px rgba(0,0,0,.18);
+    border:3px solid rgba(255,255,255,.7);
+  }
+  .cheer.good{background:linear-gradient(135deg,#ffb347,#ff6fa1,#7ed6a5);}
+  .cheer.bad{background:linear-gradient(135deg,#6a7a9a,#42506a);}
+  @keyframes cheerIn{to{transform:translateX(-50%) scale(1)}}
+  @keyframes cheerBounce{
+    0%,100%{transform:translateX(-50%) scale(1) translateY(0)}
+    50%{transform:translateX(-50%) scale(1.04) translateY(-6px)}
+  }
+
+  /* 移动端适配 */
+@media (max-width: 760px){
+  .wrap{ padding: 18px 14px 40px; }
+  h1{ font-size: 19px; }
+  .card{ padding: 18px 14px; margin-bottom: 18px; }
+  .grid2{ grid-template-columns: 1fr; gap: 10px; }
+  .row{ gap: 6px; }
+  select,button,input,textarea{ padding: 7px 10px; font-size: 13px; }
+  button.small{ padding: 5px 8px; font-size: 11px; }
+  .back-btn,.theme-btn{ padding: 8px 12px; font-size: 11px; top: 12px; }
+  .back-btn{ right: 104px; }
+  .theme-btn{ right: 10px; }
+  .chart-wrap{ height: 220px; }
+  .metric-grid{ grid-template-columns: repeat(2,1fr); }
+  .list-item{ font-size: 12px; align-items: flex-start; gap: 8px; flex-direction: column; }
+  .list-item button{ align-self: flex-end; }
+  .summary{ gap: 8px; }
+  .cheer{ font-size: 18px; padding: 16px 24px; white-space: normal; max-width: 90vw; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div style="position: fixed; top: 18px; right: 18px; z-index: 50; display: flex; gap: 5px;">
+  <button class="back-btn" id="backBtn" style="position: static;">📚学习主页</button>
+  <button class="theme-btn" id="themeBtn" style="position: static;">🎨 主题：蓝</button>
+  <button class="theme-btn" id="resetKeyBtn" style="position: static;">🔑 重设口令</button>
+</div>
+
+<div class="wrap">
+  <h1>运动与身体记录</h1>
+  <p class="sub">手动记录运动与身体维度，支持周/月复盘。</p>
+  <div class="status" id="status">连接中…</div>
+
+  <!-- F1 运动记录 -->
+  <div class="card">
+    <h2>F1 · 运动记录</h2>
+    <p class="hint">记录内容、部位、时长、消耗；今天记录可撤销。</p>
+    <div class="grid2">
+      <div class="field"><label>日期</label><input type="date" id="wDate"></div>
+      <div class="field"><label>运动内容</label><input type="text" id="wContent" placeholder="如：帕梅拉 10min 有氧"></div>
+      <div class="field"><label>训练部位</label>
+        <select id="wPart">
+          <option>臀腿</option><option>肩背</option><option>核心</option>
+          <option>有氧</option><option>全身</option><option>拉伸</option>
+        </select>
+      </div>
+      <div class="field" id="aerobicTypeField" style="display:none;">
+        <label>有氧方式</label>
+        <select id="wType">
+          <option>健身操</option><option>跳绳</option><option>普拉提</option>
+          <option>自由训练</option><option>跑步</option><option>散步</option>
+          <option>游泳</option><option>其他</option>
+        </select>
+      </div>
+      <div class="field"><label>时长（分钟）</label><input type="number" id="wDuration" min="0" value="10"></div>
+      <div class="field"><label>消耗（千卡，可手填）</label><input type="number" id="wCalories" min="0" value="0"></div>
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <button class="primary" id="addWorkoutBtn">添加运动</button>
+    </div>
+    <h3 style="font-size:13px;margin:18px 0 6px;color:var(--navy);">近期记录</h3>
+    <div class="row" style="margin-bottom:10px;align-items:center;">
+      <button class="small" id="recWeekBtn">本周</button>
+      <button class="small primary" id="recMonthBtn">本月</button>
+      <button class="small" id="recPrev">‹ 后退</button>
+      <span id="recLabel" style="font-size:12px;color:var(--muted);"></span>
+      <button class="small" id="recNext">前进 ›</button>
+    </div>
+    <div id="recentList"></div>
+  </div>
+
+  <!-- F2 身体维度 -->
+  <div class="card">
+    <h2>F2 · 身体维度</h2>
+    <p class="hint">围度建议 2 周量一次，固定同一时间、同一位置、放松状态测量。</p>
+    <div class="grid2">
+      <div class="field"><label>日期</label><input type="date" id="mDate"></div>
+      <div class="field"><label>体重 (kg)</label><input type="number" step="0.1" id="mWeight"></div>
+      <div class="field"><label>腰围 (cm)</label><input type="number" step="0.1" id="mWaist"></div>
+      <div class="field"><label>臀围 (cm)</label><input type="number" step="0.1" id="mHip"></div>
+      <div class="field"><label>左大腿 (cm)</label><input type="number" step="0.1" id="mThighL"></div>
+      <div class="field"><label>右大腿 (cm)</label><input type="number" step="0.1" id="mThighR"></div>
+      <div class="field"><label>胸围 (cm)</label><input type="number" step="0.1" id="mChest"></div>
+      <div class="field"><label>左臂 (cm)</label><input type="number" step="0.1" id="mArmL"></div>
+      <div class="field"><label>右臂 (cm)</label><input type="number" step="0.1" id="mArmR"></div>
+      <div class="field"><label>小腿围 (cm)</label><input type="number" step="0.1" id="mCalf"></div>
+      <div class="field" style="grid-column:1/-1;"><label>备注</label><input type="text" id="mNotes"></div>
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <button class="primary" id="addMetricBtn">记录维度</button>
+    </div>
+    <h3 style="font-size:13px;margin:18px 0 6px;color:var(--navy);">已有维度记录</h3>
+    <div id="metricList"></div>
+    <h3 style="font-size:13px;margin:18px 0 6px;color:var(--navy);">维度变化折线图</h3>
+    <div class="toggle-group" id="metricToggles"></div>
+    <div class="chart-wrap"><canvas id="metricChart"></canvas></div>
+  </div>
+
+  <!-- F3 复盘 -->
+  <div class="card">
+    <h2>F3 · 复盘</h2>
+    <p class="hint">周/月切换查看运动量、部位占比和本月维度变化。</p>
+    <div class="row">
+      <button class="primary small" id="btnWeek">本周</button>
+      <button class="small" id="btnMonth">本月</button>
+      <button class="small" id="btnYear">本年</button>
+    </div>
+    <div id="reviewSummary" class="summary"></div>
+    <div class="row" style="margin-bottom:8px;">
+      <button class="primary small" id="btnByDuration">按时长</button>
+      <button class="small" id="btnByCount">按次数</button>
+      <button class="small" id="btnByCal">按热量</button>
+    </div>
+    <div class="chart-wrap" style="height:260px;"><canvas id="partChart"></canvas></div>
+    <div id="reviewMetrics" class="metric-grid"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://didvpkwplvdizpzdpepj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_xnInZjPMBwzkNYwZSnMwzQ_DlAlUh38";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  global: {
+    headers: { "x-access-key": localStorage.getItem("accessKey") || "" },
+    fetch: (url, options = {}) => {
+      const key = localStorage.getItem("accessKey") || "";
+      const headers = new Headers(options.headers || {});
+      headers.set("x-access-key", key);
+      return fetch(url, { ...options, headers });
+    }
+  }
+});
+
+const BODY_PARTS = ["臀腿","肩背","核心","有氧","全身","拉伸"];
+const METRIC_KEYS = [
+  {key:"weight", label:"体重", unit:"kg"},
+  {key:"waist", label:"腰围", unit:"cm"},
+  {key:"hip", label:"臀围", unit:"cm"},
+  {key:"thigh_l", label:"左大腿", unit:"cm"},
+  {key:"thigh_r", label:"右大腿", unit:"cm"},
+  {key:"chest", label:"胸围", unit:"cm"},
+  {key:"arm_l", label:"左臂", unit:"cm"},
+  {key:"arm_r", label:"右臂", unit:"cm"},
+  {key:"calf", label:"小腿围", unit:"cm"}
+];
+
+let workouts = [], metrics = [];
+let recentYear, recentMonth;
+let recentMode = "month"; // week | month
+let recentWeekStart = null; // 当前显示周的周一 Date
+let reviewMode = "week"; // week | month
+let partMetric = "duration"; // duration | count | calorie
+let visibleMetrics = new Set(METRIC_KEYS.map(m=>m.key));
+let metricChart = null, partChart = null;
+
+function today(){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+}
+function setStatus(msg, isErr=null){
+  const el = document.getElementById("status");
+  if(isErr===true) el.innerHTML = `⚠️ <b class="err">${msg}</b>`;
+  else if(isErr===false) el.innerHTML = `✅ <b>${msg}</b>`;
+  else el.textContent = msg;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+
+let audioCtx=null;
+function ctx(){
+  audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function beep(freq, dur=0.12, type="sine", gainVal=0.06, when=0){
+  try{
+    const c=ctx(); const o=c.createOscillator(), g=c.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.value=gainVal;
+    o.connect(g); g.connect(c.destination);
+    const t0=c.currentTime+when;
+    o.start(t0);
+    g.gain.setValueAtTime(gainVal,t0);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.stop(t0+dur);
+  }catch(e){}
+}
+function happySound(){
+  const seq=[523,659,784,1046,1318];
+  seq.forEach((f,i)=>beep(f,.16,"sine",.07,i*.08));
+  setTimeout(()=>beep(1568,.25,"triangle",.05),420);
+  setTimeout(()=>beep(2093,.3,"sine",.04),520);
+}
+function sadSound(){
+  const seq=[392,330,262,196];
+  seq.forEach((f,i)=>beep(f,.25,"triangle",.07,i*.14));
+  setTimeout(()=>beep(130,.5,"sawtooth",.04),640);
+}
+function smallClick(){ beep(600,.06,"square",.03); }
+
+const GOOD_EMOJI=["🎊","☀️","🎉","🌸","💫","🌈","✨","🎈","🏆","🍎","🌙","🌺","⭐","🍒"];
+const BAD_EMOJI=["💔","😢","🌧","☔️","😭","🌩","🌩️","⚡️","👿","🌧️","💧"];
+
+function spawnEmojiRain(kind, count=60){
+  const layer=document.createElement("div");
+  layer.className="fx-layer";
+  document.body.appendChild(layer);
+  const set = kind==="good"?GOOD_EMOJI:BAD_EMOJI;
+  for(let i=0;i<count;i++){
+    const el=document.createElement("span");
+    el.className="fx-emoji";
+    el.textContent=set[Math.floor(Math.random()*set.length)];
+    el.style.left=Math.random()*100+"vw";
+    el.style.fontSize=(20+Math.random()*28)+"px";
+    el.style.animationDuration=(1.8+Math.random()*1.6)+"s";
+    el.style.animationDelay=(Math.random()*.6)+"s";
+    layer.appendChild(el);
+  }
+  setTimeout(()=>layer.remove(), 4200);
+}
+function spawnBubbles(count=40){
+  const layer=document.createElement("div");
+  layer.className="fx-layer";
+  document.body.appendChild(layer);
+  for(let i=0;i<count;i++){
+    const el=document.createElement("span");
+    el.className="fx-bubble";
+    const size=8+Math.random()*26;
+    el.style.width=size+"px"; el.style.height=size+"px";
+    el.style.left=Math.random()*100+"vw";
+    el.style.animationDuration=(2.2+Math.random()*1.8)+"s";
+    el.style.animationDelay=(Math.random()*.8)+"s";
+    layer.appendChild(el);
+  }
+  setTimeout(()=>layer.remove(), 4600);
+}
+function showCheer(text, kind="good"){
+  const el=document.createElement("div");
+  el.className="cheer "+(kind==="good"?"good":"bad");
+  el.textContent=text;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.style.transition="opacity .4s"; el.style.opacity="0"; }, 1600);
+  setTimeout(()=>el.remove(), 2100);
+}
+function celebrate(text="你真棒！表扬表扬！"){
+  showCheer(text,"good");
+  spawnEmojiRain("good");
+  spawnBubbles();
+  happySound();
+}
+function discourage(text="呜呜呜～不要偷懒啦"){
+  showCheer(text,"bad");
+  spawnEmojiRain("bad");
+  sadSound();
+}
+async function loadAll(){
+  setStatus("正在连接 Supabase…");
+  const [w,m] = await Promise.all([
+    db.from("workout_events").select("*").order("workout_date",{ascending:true}),
+    db.from("body_metrics").select("*").order("record_date",{ascending:true})
+  ]);
+  if(w.error||m.error){
+    setStatus("读取失败："+((w.error||m.error).message), true);
+    return;
+  }
+  workouts = w.data||[]; metrics = m.data||[];
+  setStatus("Supabase 连接正常", false);
+  renderRecent();
+  renderMetricList();
+  renderMetricChart();
+  renderReview();
+}
+
+/* ---------- F1 运动记录 ---------- */
+
+function fmtDate(d){
+  return new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+}
+function getWeekStart(d){
+  const dd = new Date(d);
+  const day = dd.getDay()===0?7:dd.getDay();
+  dd.setDate(dd.getDate()-(day-1));
+  return dd;
+}
+function getRecentRange(){
+  const t = today();
+  if(recentMode === "week"){
+    const start = fmtDate(recentWeekStart);
+    const endD = new Date(recentWeekStart);
+    endD.setDate(endD.getDate()+6);
+    const end = fmtDate(endD);
+    return {start, end: end > t ? t : end};
+  } else {
+    const start = `${recentYear}-${String(recentMonth+1).padStart(2,"0")}-01`;
+    const lastDay = new Date(recentYear, recentMonth+1, 0).getDate();
+    const end = `${recentYear}-${String(recentMonth+1).padStart(2,"0")}-${String(lastDay).padStart(2,"0")}`;
+    return {start, end: end > t ? t : end};
+  }
+}
+function renderRecent(){
+  const box = document.getElementById("recentList");
+  const {start, end} = getRecentRange();
+  const label = document.getElementById("recLabel");
+  if(recentMode === "week"){
+    const s = new Date(recentWeekStart);
+    const e = new Date(s); e.setDate(s.getDate()+6);
+    label.textContent = `${fmtDate(s)} ~ ${fmtDate(e)}`;
+  } else {
+    label.textContent = `${recentYear}年${recentMonth+1}月`;
+  }
+
+  const list = workouts.filter(w=>w.workout_date>=start && w.workout_date<=end);
+  const sorted = [...list].sort((a,b)=>{
+    if(a.workout_date !== b.workout_date) return b.workout_date.localeCompare(a.workout_date);
+    return new Date(b.created_at)-new Date(a.created_at);
+  });
+  if(!sorted.length){ box.innerHTML = `<div class="msg">这个时间段还没有运动记录。</div>`; return; }
+
+  const groups = {};
+  sorted.forEach(w=>{ (groups[w.workout_date]=groups[w.workout_date]||[]).push(w); });
+
+  box.innerHTML = Object.entries(groups).map(([date, items])=>{
+    const isToday = date === today();
+    const title = isToday ? `${date}（今天）` : date;
+    const rows = items.map(w=>`
+      <div class="list-item">
+        <span><b>${esc(w.content)}</b> · ${esc(w.body_part)}${w.workout_type?`(${esc(w.workout_type)})`:""} · ${w.duration_min}min · ${w.calories}kcal</span>
+        <button class="small danger" data-del-workout="${w.id}">删除</button>
+      </div>`).join("");
+    return `<div style="margin-bottom:14px;">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">${title}</div>
+      ${rows}
+    </div>`;
+  }).join("");
+
+  box.querySelectorAll("[data-del-workout]").forEach(b=>b.onclick=()=>delWorkout(b.dataset.delWorkout));
+}
+
+async function addWorkout(){
+  const date = document.getElementById("wDate").value || today();
+  const content = document.getElementById("wContent").value.trim();
+  const body_part = document.getElementById("wPart").value;
+  const workout_type = body_part === "有氧" ? document.getElementById("wType").value : null;
+  const duration_min = Number(document.getElementById("wDuration").value)||0;
+  const calories = Number(document.getElementById("wCalories").value)||0;
+  if(!content){ alert("请填写运动内容"); return; }
+  const {data,error} = await db.from("workout_events").insert({
+    workout_date: date, content, body_part, workout_type, duration_min, calories
+  }).select().single();
+  if(error){ alert("保存失败："+error.message); return; }
+  workouts.push(data);
+  document.getElementById("wContent").value = "";
+  renderRecent(); renderReview();
+  celebrate("运动记录保存啦！");
+}
+
+async function delWorkout(id){
+  if(!confirm("删除这条运动记录？")) return;
+  const {error} = await db.from("workout_events").delete().eq("id",id);
+  if(error){ alert("删除失败："+error.message); return; }
+  workouts = workouts.filter(w=>w.id!==id);
+  renderRecent(); renderReview();
+}
+
+/* ---------- F2 身体维度 ---------- */
+function renderMetricToggles(){
+  const box = document.getElementById("metricToggles");
+  box.innerHTML = METRIC_KEYS.map(m=>`
+    <label><input type="checkbox" data-mkey="${m.key}" ${visibleMetrics.has(m.key)?"checked":""}> ${m.label}</label>
+  `).join("");
+  box.querySelectorAll("[data-mkey]").forEach(cb=>{
+    cb.onchange = ()=>{
+      if(cb.checked) visibleMetrics.add(cb.dataset.mkey);
+      else visibleMetrics.delete(cb.dataset.mkey);
+      renderMetricChart();
+    };
+  });
+}
+
+function renderMetricChart(){
+  const ctx = document.getElementById("metricChart").getContext("2d");
+  const sorted = [...metrics].sort((a,b)=>a.record_date.localeCompare(b.record_date));
+  const labels = sorted.map(m=>m.record_date);
+  const colors = {
+    weight:"#35445e", waist:"#48a982", hip:"#d77d7d",
+    thigh_l:"#9589cb", thigh_r:"#7b6bb5", chest:"#138ec4",
+    arm_l:"#dc980f", arm_r:"#b08d6a", calf:"#ef8bc9"
+  };
+  const datasets = METRIC_KEYS.filter(m=>visibleMetrics.has(m.key)).map(m=>({
+    label: m.label,
+    data: sorted.map(x=>x[m.key]===null||x[m.key]===undefined?null:Number(x[m.key])),
+    borderColor: colors[m.key], backgroundColor: colors[m.key],
+    tension: .3, spanGaps: true, pointRadius: 3
+  }));
+  if(metricChart) metricChart.destroy();
+  metricChart = new Chart(ctx,{
+    type:"line",
+    data:{labels, datasets},
+    options:{responsive:true, maintainAspectRatio:false, interaction:{mode:"index",intersect:false},
+      plugins:{legend:{position:"bottom"}}, scales:{y:{beginAtZero:false}}}
+  });
+}
+
+function renderMetricList(){
+  const box = document.getElementById("metricList");
+  const sorted = [...metrics].sort((a,b)=>b.record_date.localeCompare(a.record_date));
+  if(!sorted.length){ box.innerHTML = `<div class="msg">还没有维度记录。</div>`; return; }
+  box.innerHTML = sorted.map(m=>{
+    const parts = [];
+    if(m.weight!=null) parts.push(`体重 ${m.weight}kg`);
+    if(m.waist!=null) parts.push(`腰围 ${m.waist}cm`);
+    if(m.hip!=null) parts.push(`臀围 ${m.hip}cm`);
+    if(m.thigh_l!=null) parts.push(`左大腿 ${m.thigh_l}cm`);
+    if(m.thigh_r!=null) parts.push(`右大腿 ${m.thigh_r}cm`);
+    if(m.chest!=null) parts.push(`胸围 ${m.chest}cm`);
+    if(m.arm_l!=null) parts.push(`左臂 ${m.arm_l}cm`);
+    if(m.arm_r!=null) parts.push(`右臂 ${m.arm_r}cm`);
+    if(m.calf!=null) parts.push(`小腿 ${m.calf}cm`);
+    return `<div class="list-item">
+      <span><b>${m.record_date}</b> · ${parts.join(" / ") || "无数据"}</span>
+      <button class="small danger" data-del-metric="${m.id}">删除</button>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-del-metric]").forEach(b=>b.onclick=()=>delMetric(b.dataset.delMetric));
+}
+
+async function delMetric(id){
+  if(!confirm("删除这条维度记录？")) return;
+  const {error} = await db.from("body_metrics").delete().eq("id",id);
+  if(error){ alert("删除失败："+error.message); return; }
+  metrics = metrics.filter(m=>m.id!==id);
+  renderMetricList(); renderMetricChart(); renderReview();
+}
+
+async function addMetric(){
+  const record_date = document.getElementById("mDate").value || today();
+  const getVal = id => { const v = document.getElementById(id).value.trim(); return v===""?null:Number(v); };
+  const row = {
+    record_date,
+    weight:getVal("mWeight"), waist:getVal("mWaist"), hip:getVal("mHip"),
+    thigh_l:getVal("mThighL"), thigh_r:getVal("mThighR"), chest:getVal("mChest"),
+    arm_l:getVal("mArmL"), arm_r:getVal("mArmR"),
+    calf:getVal("mCalf"), notes:document.getElementById("mNotes").value.trim()||null
+  };
+  if(Object.values(row).every(v=>v===null || v==="")){ alert("至少填一项维度"); return; }
+  const existing = metrics.find(m => m.record_date === record_date);
+  const {data,error} = await db.from("body_metrics")
+    .upsert(row, { onConflict: "record_date" })
+    .select().single();
+  if(error){ alert("保存失败："+error.message); return; }
+
+  if (existing) {
+    metrics = metrics.map(m => m.record_date === record_date ? data : m);
+  } else {
+    metrics.push(data);
+  }
+
+  renderMetricList(); renderMetricChart(); renderReview();
+  celebrate(existing ? "已更新当天维度记录！" : "维度记录保存啦！");
+}
+
+/* ---------- F3 复盘 ---------- */
+function getPeriodRange(mode){
+  const now = new Date(today()+"T00:00:00");
+  let start, end = today();
+  if(mode==="week"){
+    const day = now.getDay()===0?7:now.getDay();
+    const mon = new Date(now); mon.setDate(now.getDate()-(day-1));
+    start = new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}).format(mon);
+  } else if(mode==="month"){
+    start = today().slice(0,8)+"01";
+  } else {
+    start = today().slice(0,4)+"-01-01";
+  }
+  return {start,end};
+}
+
+function calcStreak(){
+  const dates = new Set(workouts.map(w=>w.workout_date));
+  let count=0;
+  let d = new Date(today()+"T00:00:00");
+  if(!dates.has(today())) d.setDate(d.getDate()-1);
+  while(true){
+    const key = new Intl.DateTimeFormat("en-CA",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+    if(dates.has(key)){ count++; d.setDate(d.getDate()-1); } else break;
+  }
+  return count;
+}
+
+function renderReview(){
+  const {start,end} = getPeriodRange(reviewMode);
+  const periodWorkouts = workouts.filter(w=>w.workout_date>=start && w.workout_date<=end);
+  const days = new Set(periodWorkouts.map(w=>w.workout_date)).size;
+  const totalMin = periodWorkouts.reduce((s,w)=>s+(Number(w.duration_min)||0),0);
+  const totalCal = periodWorkouts.reduce((s,w)=>s+(Number(w.calories)||0),0);
+  const avgMin = days?Math.round(totalMin/days):0;
+  const streak = calcStreak();
+
+  const periodLabel = reviewMode==="week"?"本周":reviewMode==="month"?"本月":"本年";
+  const firstSentence = `${periodLabel}运动 ${days} 天，连续打卡 ${streak} 天，累计 ${totalMin} 分钟，消耗 ${totalCal} 千卡，平均 ${avgMin} 分钟/天。`;
+
+  // 维度变化：跟着当前周期走
+  const periodMetrics = metrics.filter(m=>m.record_date>=start && m.record_date<=end).sort((a,b)=>a.record_date.localeCompare(b.record_date));
+   const deltas = {};
+  if(periodMetrics.length>=2){
+    const first = periodMetrics[0], last = periodMetrics[periodMetrics.length-1];
+    METRIC_KEYS.forEach(m=>{
+      if(first[m.key]!=null && last[m.key]!=null){
+        deltas[m.key] = Number((Number(last[m.key])-Number(first[m.key])).toFixed(1));
+      }
+    });
+  }
+
+  let deltaText = "";
+  const deltaParts = METRIC_KEYS.filter(m=>deltas[m.key]!==undefined).map(m=>{
+    const v = deltas[m.key];
+    return `${m.label} ${v>0?"+":""}${v}${m.unit}`;
+  });
+  if(deltaParts.length) deltaText = ` ${periodLabel}变化：${deltaParts.join("，")}。`;
+
+  document.getElementById("reviewSummary").innerHTML =
+    `<span><b>${firstSentence}</b></span>` +
+    (deltaText?`<span>${deltaText}</span>`:"");
+
+  // 分类：有氧按 workout_type 细分，其他按 body_part
+  const getCat = w => (w.body_part === "有氧" && w.workout_type) ? w.workout_type : w.body_part;
+
+  const agg = {};
+  periodWorkouts.forEach(w=>{
+    const cat = getCat(w);
+    if(!agg[cat]) agg[cat] = {duration:0, count:0, calorie:0};
+    agg[cat].duration += Number(w.duration_min)||0;
+    agg[cat].count += 1;
+    agg[cat].calorie += Number(w.calories)||0;
+  });
+
+  const labels = Object.keys(agg).filter(k=>agg[k][partMetric]>0);
+  const dataVals = labels.map(k=>agg[k][partMetric]);
+  const totalVal = dataVals.reduce((s,v)=>s+v,0) || 1;
+  const unit = partMetric==="duration"?"min":partMetric==="count"?"次":"kcal";
+  const formattedLabels = labels.map((k,i)=>{
+    const val = dataVals[i];
+    const pct = Math.round(val/totalVal*100);
+    return `${k} ${val}${unit} (${pct}%)`;
+  });
+
+  const ctx = document.getElementById("partChart").getContext("2d");
+  if(partChart) partChart.destroy();
+  partChart = new Chart(ctx,{
+    type:"doughnut",
+    data:{labels:formattedLabels, datasets:[{data:dataVals, backgroundColor:["#51ade6","#66c39c","#ffb347","#ff6fa1","#9589cb","#dc980f","#b08d6a","#7b6bb5"]}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:"bottom"}, tooltip:{enabled:true}}}
+  });
+
+  // 本月维度变化卡片
+  const box = document.getElementById("reviewMetrics");
+  box.innerHTML = METRIC_KEYS.map(m=>{
+    const v = deltas[m.key];
+    let deltaHTML = "—";
+    if(v!==undefined){
+      const cls = v<0?"down":v>0?"up":"";
+      deltaHTML = `<span class="delta ${cls}">${v>0?"+":""}${v}${m.unit}</span>`;
+    }
+    return `<div class="metric-cell">${m.label}${periodLabel}变化<b>${deltaHTML}</b></div>`;
+  }).join("");
+}
+
+/* ---------- 主题 ---------- */
+const THEMES=[{cls:"",label:"蓝"},{cls:"theme-orange",label:"橙"},{cls:"theme-pink",label:"粉"}];
+function applyTheme(cls, label){
+  document.body.classList.remove(...THEMES.map(t=>t.cls).filter(Boolean));
+  if(cls) document.body.classList.add(cls);
+  document.getElementById("themeBtn").textContent="🎨 主题："+label;
+  localStorage.setItem("themeCls", cls);
+  localStorage.setItem("themeLabel", label);
+}
+let themeIdx = Math.max(0, THEMES.findIndex(t=>t.cls === (localStorage.getItem("themeCls")||"")));
+applyTheme(THEMES[themeIdx].cls, THEMES[themeIdx].label);
+document.getElementById("themeBtn").onclick=()=>{
+  themeIdx=(themeIdx+1)%THEMES.length;
+  const t=THEMES[themeIdx];
+  applyTheme(t.cls, t.label);
+};
+
+/* ---------- 绑定 ---------- */
+document.getElementById("backBtn").onclick=()=>{ location.href="cd_test.html"; };
+document.getElementById("addWorkoutBtn").onclick=addWorkout;
+document.getElementById("addMetricBtn").onclick=addMetric;
+document.getElementById("resetKeyBtn").onclick=()=>{
+  localStorage.removeItem("accessKey");
+  location.reload();
+};
+const _now = new Date();
+recentYear = _now.getFullYear();
+recentMonth = _now.getMonth();
+recentWeekStart = getWeekStart(_now);
+
+function setRecentMode(mode){
+  recentMode = mode;
+  document.getElementById("recWeekBtn").classList.toggle("primary", mode==="week");
+  document.getElementById("recMonthBtn").classList.toggle("primary", mode==="month");
+  if(mode === "week"){
+    recentWeekStart = getWeekStart(new Date(today()+"T00:00:00"));
+  } else {
+    const n = new Date();
+    recentYear = n.getFullYear();
+    recentMonth = n.getMonth();
+  }
+  renderRecent();
+}
+
+document.getElementById("recWeekBtn").onclick=()=>setRecentMode("week");
+document.getElementById("recMonthBtn").onclick=()=>setRecentMode("month");
+
+document.getElementById("recPrev").onclick=()=>{
+  if(recentMode === "week"){
+    recentWeekStart.setDate(recentWeekStart.getDate()-7);
+  } else {
+    recentMonth--;
+    if(recentMonth<0){ recentMonth=11; recentYear--; }
+  }
+  renderRecent();
+};
+document.getElementById("recNext").onclick=()=>{
+  const now = new Date();
+  if(recentMode === "week"){
+    const curWeekStart = getWeekStart(now);
+    const next = new Date(recentWeekStart); next.setDate(next.getDate()+7);
+    if(next > curWeekStart) return;
+    recentWeekStart = next;
+  } else {
+    if(recentYear===now.getFullYear() && recentMonth===now.getMonth()) return;
+    recentMonth++;
+    if(recentMonth>11){ recentMonth=0; recentYear++; }
+  }
+  renderRecent();
+};
+
+function setPeriod(mode){
+  reviewMode = mode;
+  ["btnWeek","btnMonth","btnYear"].forEach(id=>document.getElementById(id).classList.remove("primary"));
+  document.getElementById(mode==="week"?"btnWeek":mode==="month"?"btnMonth":"btnYear").classList.add("primary");
+  renderReview();
+}
+
+function setPartMetric(m){
+  partMetric = m;
+  ["btnByDuration","btnByCount","btnByCal"].forEach(id=>document.getElementById(id).classList.remove("primary"));
+  document.getElementById(m==="duration"?"btnByDuration":m==="count"?"btnByCount":"btnByCal").classList.add("primary");
+  renderReview();
+}
+
+document.getElementById("btnWeek").onclick=()=>setPeriod("week");
+document.getElementById("btnMonth").onclick=()=>setPeriod("month");
+document.getElementById("btnYear").onclick=()=>setPeriod("year");
+document.getElementById("btnByDuration").onclick=()=>setPartMetric("duration");
+document.getElementById("btnByCount").onclick=()=>setPartMetric("count");
+document.getElementById("btnByCal").onclick=()=>setPartMetric("calorie");
+
+document.getElementById("wPart").addEventListener("change", function(){
+  document.getElementById("aerobicTypeField").style.display =
+    this.value === "有氧" ? "flex" : "none";
+});
+
+document.getElementById("wDate").value = today();
+document.getElementById("mDate").value = today();
+function ensureAccessKey(){
+  let key = localStorage.getItem("accessKey");
+  if(!key || !/^[\x00-\xFF]*$/.test(key)){
+    key = prompt("请输入访问口令（纯英文/数字）：");
+    if(!key){ alert("没有口令无法读取数据"); return false; }
+    localStorage.setItem("accessKey", key);
+  }
+  return true;
+}
+
+renderMetricToggles();
+if(ensureAccessKey()) loadAll();
+</script>
+</body>
+</html>

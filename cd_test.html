@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>各科章节与英语单词</title>
+<style>
+ :root{
+  --bg:#f4f6f8;
+  --surface:#fff;
+  --text:#273347;
+  --muted:#929baa;
+  --border:#e9edf2;
+  --navy:#35445e;
+  --green:#48a982;
+  --green-bg:#e8f5ee;
+  --red:#d77d7d;
+  --red-bg:#faeeee;
+  --purple:#9589cb;
+  --radius:16px;
+  --shadow:0 5px 22px rgba(36,51,74,.045);
+  --read-fill:linear-gradient(90deg,#51ade6,#67abe0);
+  --prac-fill:linear-gradient(90deg,#66c39c,#48a982);
+  --important-color:#138ec4;
+  --important-bg:rgba(255,111,161,0.03);
+  --mastered-bg:rgba(255,215,0,0.08);
+}
+
+  body.theme-orange{
+    --bg:#fff4e8; --surface:#fffaf3; --text:#4a3524; --muted:#b08d6a;
+    --border:#f3e2cc; --navy:#7a4a1f;
+    --read-fill:linear-gradient(90deg,#ffd85e,#f5b83d);
+    --prac-fill:linear-gradient(90deg,#f28b82,#d9534f);
+    --green-bg:#fdeceb; --red-bg:#fff0d6;
+    --important-color: #dc980f;
+    --important-bg: rgba(217, 83, 79, 0.04);
+    --mastered-bg: rgba(255, 215, 0, 0.12); /* 深色主题下稍微加深一点 */
+  }
+  body.theme-pink{
+    --bg:#fff0f6; --surface:#fff9fc; --text:#4a2a3a; --muted:#b98aa5;
+    --border:#f6dbe8; --navy:#7a3a5a;
+    --read-fill:linear-gradient(90deg,#e14eb7,#db42b0);
+    --prac-fill:linear-gradient(90deg,#ffe27a,#f5c542);
+    --green-bg:#fdf3d9; --red-bg:#fde4ee;
+    --important-color:#ef8bc9;
+    --important-bg: rgba(167, 123, 224, 0.05);
+     --mastered-bg: rgba(255, 215, 0, 0.12); /* 深色主题下稍微加深一点 */
+  }
+  *{box-sizing:border-box}
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    transition: background .4s;
+    scroll-behavior: smooth; /* 新增：全局平滑滚动 */
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:30px 20px 50px;position:relative;z-index:2}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:-.5px}
+  .sub{font-size:12px;color:var(--muted);margin:0 0 24px}
+  .card {
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius); /* 改回原来的弧度 */
+    padding: 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02),
+                0 12px 24px -4px rgba(36, 51, 74, 0.06),
+                0 24px 48px -8px rgba(36, 51, 74, 0.04);
+    margin-bottom: 24px;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  }
+  /* 大卡片取消悬浮 */
+  .card:hover {
+    /* 什么都不写，或者直接删掉这段 */
+  }
+
+  /* 小卡片保留悬浮 */
+  .subject-card {
+    border: 1px solid var(--border);
+    border-radius: 12px; /* 改回 12px */
+    padding: 16px;
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02), 0 8px 24px rgba(36,51,74,0.03);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .subject-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04), 0 16px 32px rgba(36,51,74,0.06);
+  }
+
+  .card h2{font-size:15px;margin:0 0 4px}
+  .card .hint{font-size:11px;color:var(--muted);margin:0 0 16px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  select,button{font:inherit;border:1px solid var(--border);border-radius:9px;
+    padding:8px 12px;background:var(--surface);color:var(--navy);cursor:pointer;transition:.15s}
+  /* 修复默认悬停变白：除了彩色按钮和深色主按钮，其他才变白 */
+  button:hover:not(.primary):not(#pauseTimerBtn):not(#saveTimerBtn):not(#resetTimerBtn) {
+    background: rgba(0,0,0,.04);
+  }
+  button.primary {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+    transition: transform 0.2s ease, box-shadow 0.2s ease; /* 和日历一样的过渡时间 */
+  }
+  
+  /* 覆盖默认的白底，并且加上上浮和阴影 */
+  button.primary:hover {
+    background: var(--navy) !important; /* 强制保持深蓝色，不变白 */
+    transform: translateY(-2px); /* 往上浮动 */
+    box-shadow: 0 4px 8px rgba(53, 68, 94, 0.2); /* 阴影效果 */
+  }
+    /* 让顶部三个按钮也有上浮动画 */
+  .theme-btn:hover, .back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(36, 51, 74, 0.2) !important;
+  }
+
+  button.small{padding:5px 9px;font-size:11px}
+  button.danger{color:var(--red);border-color:#f2dddd}
+  button.undo{color:#8a7a3f;border-color:#efe6c9;background:#fdf9ef}
+.theme-btn{position:fixed;top:18px;right:18px;z-index:50;border-radius:9px;
+  padding:10px 16px;font-size:12px;box-shadow:var(--shadow);background:var(--navy);
+  border:1px solid var(--navy);color:#fff;cursor:pointer}
+.theme-btn:hover{background:var(--navy) !important}
+ .back-btn{position:fixed;top:18px;right:130px;z-index:50;border-radius:9px;
+  padding:10px 16px;font-size:12px;box-shadow:var(--shadow);background:var(--navy);
+  border:1px solid var(--navy);color:#fff;cursor:pointer}
+.back-btn:hover{opacity:.9;background:var(--navy) !important}
+  /* 强制让右上角三个按钮在鼠标悬停时保持深蓝底色，绝不变成灰白 */
+  .back-btn:hover, .theme-btn:hover, .jump:hover {
+    background: var(--navy) !important;
+    color: #fff !important;
+  }
+
+  /* 锁死悬浮按钮的背景色，不让它变白 */
+  .back-btn:hover, .theme-btn:hover {
+    background: var(--navy) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(36, 51, 74, 0.2) !important;
+  }
+
+  /* 锁死计时器彩色按钮的背景色，悬浮时保持原色，只做上浮效果 */
+  button.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(53, 68, 94, 0.2);
+  }
+  /* 鼠标悬停时，保持莫兰迪色，不变白 */
+  #pauseTimerBtn:hover { background: #bca456 !important; border-color: #bca456 !important; color: #fff !important; }
+  #saveTimerBtn:hover { background: #589883 !important; border-color: #589883 !important; color: #fff !important; }
+  #resetTimerBtn:hover { background: #b1535b !important; border-color: #b1535b !important; color: #fff !important; }
+
+  .subject-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media(max-width:760px){.subject-grid{grid-template-columns:1fr}}
+  .subject-card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02), 0 8px 24px rgba(36,51,74,0.03);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .subject-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04), 0 16px 32px rgba(36,51,74,0.06);
+  }
+
+  .subject-title{font-size:13px;font-weight:750;margin-bottom:10px;color:var(--navy);
+    display:flex;justify-content:space-between;align-items:center}
+  .group{margin-top:10px; display: block;}
+  .group-title{display:flex;justify-content:space-between;align-items:center;
+    padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;font-weight:650;color:var(--muted)}
+  .chapter{padding:10px 0;border-bottom:1px dashed var(--border)}
+  .chapter:last-child{border-bottom:0}
+  .chapter-head{display:flex;justify-content:space-between;align-items:center;
+    font-size:12px;font-weight:600;margin-bottom:7px}
+
+  .barline{display:grid;grid-template-columns:66px 1fr 30px auto auto;gap:7px;
+    align-items:center;margin:8px 0}
+  .barlabel{font-size:10px;color:var(--muted)}
+  .track{position:relative;height:12px;background:#eff1f4;border-radius:20px;overflow:visible}
+  .fill{height:100%;border-radius:20px;transition:width .35s ease}
+  .fill.read{background:var(--read-fill)}
+  .fill.practice{background:var(--prac-fill)}
+  .bunny{position:absolute;top:50%;transform:translate(-50%,-50%);
+    font-size:16px;transition:left .35s ease;pointer-events:none;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.15))}
+  .track.shake{animation:shake .35s}
+  .bunny.jump{animation:jump .45s}
+  .bunny.sad{animation:sad .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}
+    50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+  @keyframes jump{0%{transform:translate(-50%,-50%)}
+    40%{transform:translate(-50%,-130%) scale(1.2)}
+    100%{transform:translate(-50%,-50%)}}
+  @keyframes sad{0%,100%{transform:translate(-50%,-50%) rotate(0)}
+    25%{transform:translate(-50%,-50%) rotate(-14deg)}
+    75%{transform:translate(-50%,-50%) rotate(14deg)}}
+
+  .fx-layer{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+  .fx-emoji{position:absolute;font-size:28px;animation:fall linear forwards;user-select:none}
+  @keyframes fall{
+    0%{transform:translateY(-10vh) rotate(0);opacity:0}
+    10%{opacity:1}
+    100%{transform:translateY(110vh) rotate(360deg);opacity:.9}
+  }
+  .fx-bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.3));
+    animation:rise linear forwards;opacity:.7}
+  @keyframes rise{
+    0%{transform:translateY(110vh) scale(.5);opacity:0}
+    20%{opacity:.8}
+    100%{transform:translateY(-10vh) scale(1.3);opacity:0}
+  }
+
+  .cheer{
+    position:fixed;left:50%;top:22%;transform:translateX(-50%) scale(.6);
+    padding:22px 38px;border-radius:26px;font-size:24px;font-weight:800;
+    color:#fff;letter-spacing:1px;z-index:9999;pointer-events:none;
+    text-shadow:0 2px 8px rgba(0,0,0,.2);white-space:nowrap;
+    animation:cheerIn .5s cubic-bezier(.2,1.4,.4,1) forwards, cheerBounce 1s .5s infinite;
+    box-shadow:0 12px 40px rgba(0,0,0,.18);
+    border:3px solid rgba(255,255,255,.7);
+  }
+  .cheer.good{background:linear-gradient(135deg,#ffb347,#ff6fa1,#7ed6a5);}
+  .cheer.bad{background:linear-gradient(135deg,#6a7a9a,#42506a);}
+  @keyframes cheerIn{to{transform:translateX(-50%) scale(1)}}
+  @keyframes cheerBounce{
+    0%,100%{transform:translateX(-50%) scale(1) translateY(0)}
+    50%{transform:translateX(-50%) scale(1.04) translateY(-6px)}
+  }
+
+  .weekdays,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .weekdays span{text-align:center;font-size:10px;color:var(--muted);padding:6px 0}
+  .day{min-height:50px;border-radius:10px;background:rgba(0,0,0,.03);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    gap:4px;border:1px solid transparent;font-size:11px;cursor:pointer;position:relative;transition:.15s}
+
+  .day:not(.empty-cell):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  }
+  .day.empty-cell{background:transparent;cursor:default}
+  .day.done{background:var(--green-bg);color:#31805d;border-color:#d7eee1}
+  .day.missed{background:var(--red-bg);color:#b96262;border-color:#f2dddd}
+  .day.disabled{cursor:default;opacity:.55}
+  .day .num{font-size:12px;font-weight:650}
+  .day .info{font-size:9px}
+  .summary{display:flex;gap:18px;font-size:12px;color:var(--muted);margin-bottom:12px}
+  .summary b{color:var(--navy)}
+  .msg{font-size:11px;color:var(--muted);padding:8px 0}
+  .status{font-size:11px;color:var(--muted);margin-bottom:18px}
+  .status b{color:var(--green)}
+.status b.err{color:var(--red)}
+
+  .important-tag {
+    background: var(--important-color);
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+    .chapter.important {
+    background: var(--important-bg);
+    border-left: 1.5px solid var(--important-color);
+    padding-left: 8px;
+    transition: background 0.3s ease, border-color 0.3s ease;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.02); /* 微微的内阴影，让卡片更有立体感 */
+  }
+  .important-btn { color: var(--important-color); border-color: var(--important-color); background: #fff; }
+  .important-btn.active { background: var(--important-color); color: #fff; border-color: var(--important-color); }
+    .mastered-tag {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    color: #fff;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(255, 170, 0, 0.4);
+  }
+  .chapter.mastered {
+    background: var(--mastered-bg);
+    border-left: 1.5px solid #ffd700;
+  }
+
+.sortable-ghost {
+  opacity: 0.4;
+  background: var(--border) !important;
+  
+}
+
+   /* ========== 抽盲盒与放射特效专属样式 ========== */
+  /* 抽奖按钮：跟随主题色，增加礼物摇摆动画 */
+  .lottery-btn {
+    background: var(--important-color); 
+    color: #fff;
+    border-color: var(--important-color);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .lottery-btn:hover {
+    background: var(--important-color) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    opacity: 0.95;
+  }
+  /* 鼠标悬浮时，🎁 疯狂摇摆 */
+  .lottery-btn:hover span.gift-icon {
+    display: inline-block;
+    animation: shakeGift 0.5s ease-in-out infinite;
+  }
+  @keyframes shakeGift {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-15deg) scale(1.2); }
+    75% { transform: rotate(15deg) scale(1.2); }
+  }
+
+   /* 放射状星星特效（丝滑版） */
+  .fx-star {
+    position: fixed; /* 用 fixed，跟随视口坐标，滚动后不偏移 */
+    font-size: 24px; 
+    pointer-events: none;
+    z-index: 99999; 
+    animation: explode 1s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+  }
+  @keyframes explode {
+    0% { transform: translate(-50%, -50%) scale(0.5) rotate(0deg); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.5) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* 盲盒弹窗 */
+  .lottery-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10001; opacity: 0; transition: opacity 0.3s ease;
+  }
+  .lottery-box {
+    background: var(--surface); width: 90%; max-width: 400px;
+    border-radius: 20px; padding: 30px 24px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    transform: translateY(30px) scale(0.9); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 2px solid var(--important-color);
+    position: relative; overflow: hidden;
+  }
+  .lottery-box::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: conic-gradient(from 0deg, transparent, var(--important-bg), transparent, var(--important-bg), transparent);
+    animation: rotateBg 4s linear infinite; z-index: -1;
+  }
+  @keyframes rotateBg { 100% { transform: rotate(360deg); } }
+  
+  .lottery-title { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 12px; }
+  .lottery-content { font-size: 15px; line-height: 1.8; color: var(--text); margin-bottom: 24px; font-weight: 600; }
+  .lottery-highlight { color: var(--important-color); font-size: 18px; font-weight: 800; }
+  
+  /* 🌟 关闭按钮：加粗、加大、带感叹号 */
+  .lottery-close-btn {
+    background: var(--important-color);
+    color: #fff;
+    padding: 12px 40px;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+   .lottery-close-btn:hover {
+    background: var(--important-color) !important; /* 强制保持主题色，不让它变白 */
+    color: #fff !important;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    filter: brightness(1.1);
+  }
+
+    /* 🌟 如果需要，把计时器里面那个灰底框也变透明 */
+  .card:has(#timerDisplay) > div[style*="background:var(--bg)"] {
+    background: transparent !important;
+  }
+</style>
+
+</head>
+<body>
+<div style="position: fixed; top: 18px; right: 18px; z-index: 50; display: flex; gap: 5px;">
+  <button class="back-btn" id="backBtn" style="position: static;">学习概览</button>
+  <button class="theme-btn" id="fitnessBtn" style="position: static;">🏃 运动记录</button>
+  <button class="theme-btn" id="countdownBtn" style="position: static;">⏳ 开启倒计时</button>
+  <button class="theme-btn" id="themeBtn" style="position: static;">🎨 主题：蓝</button>
+  <button class="theme-btn" id="resetKeyBtn" style="position: static;">🔑 重设口令</button>
+</div>
+
+<input type="datetime-local" id="hiddenDatePicker" style="position:fixed; opacity:0; pointer-events:none; top:0; left:0;">
+<video id="pipVideo" style="display:none;"></video>
+
+<div class="wrap">
+  <h1>各科章节与英语单词</h1>
+  <p class="sub">-I am not throwing away my shot. 390=75+75+120+120. <br>-What would you choose? 抓紧时间拼一把 or 到手三四千？要不要把BOSS下回来提醒一下你？</p>
+  <div class="status" id="status">连接中…</div>
+
+  <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <h2>C · 章节进度</h2>
+      <span id="toggleAllChaptersBtn" style="font-size:11px; color:var(--muted); cursor:pointer;">▼ 全部折叠</span>
+    </div>
+    <p class="hint">点击“添加章节”时会先选择科目与阶段；每个 +1 都可撤销。</p>
+    <div class="row">
+      <button class="primary" id="addBtn">添加章节</button>
+      <button class="primary" id="exportBtn">导出记录</button>
+      <!-- 🌟 新增的抽奖按钮 -->
+      <button class="primary lottery-btn" id="lotteryBtn"><span class="gift-icon">🎁</span> 抽盲盒</button>
+    </div>
+    <div id="chapters" class="subject-grid"></div>
+  </div>
+
+
+  <!-- 新增：独立的学习时长卡片 -->
+  <div class="card">
+    <h2>E · 每日学习时长记录</h2>
+    <p class="hint">使用下方的计时器记录专注时间，按需保存到当天。</p>
+    
+    <div style="text-align:center; background:var(--bg); padding:20px; border-radius:12px; margin-bottom:24px;">
+      <div id="timerDisplay" style="font-size:42px; font-weight:800; color:var(--navy); font-family:'Courier New', monospace; margin-bottom:16px; letter-spacing:2px;">00:00:00</div>
+      
+                   <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;" id="timerControls">
+        <button class="primary" id="startTimerBtn" style="padding:8px 20px; font-weight:bold;">开启计时</button>
+        <button class="primary" id="manualAddBtn" style="padding:8px 20px; font-weight:bold;">手动补录</button>
+        
+        <!-- 以下按钮默认隐藏，激活时才显示 -->
+        <button class="primary" id="pauseTimerBtn" style="display:none; padding:8px 20px; font-weight:bold; background:#f59e0b; border-color:#f59e0b;">暂停计时</button>
+        <button class="primary" id="saveTimerBtn" style="display:none; padding:8px 20px; font-weight:bold; background:#10b981; border-color:#10b981;">保存时长</button>
+        <button class="primary" id="resetTimerBtn" style="display:none; padding:8px 20px; font-weight:bold; background:#ef4444; border-color:#ef4444;">清空时长</button>
+      </div>
+    </div>
+    <div class="weekdays">
+      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+    </div>
+    <div class="cal" id="hoursCal"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+<script>
+  
+const SUPABASE_URL = "https://didvpkwplvdizpzdpepj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_xnInZjPMBwzkNYwZSnMwzQ_DlAlUh38";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  global: {
+    headers: {
+      "x-access-key": localStorage.getItem("accessKey") || ""
+    },
+    fetch: (url, options = {}) => {
+      const key = localStorage.getItem("accessKey") || "";
+      const headers = new Headers(options.headers || {});
+      headers.set("x-access-key", key);
+      return fetch(url, { ...options, headers });
+    }
+  }
+});
+
+const SUBJECTS = ["民法","刑法"];
+const STEP = 10;
+let chapters = [], events = [], vocab = [];
+let examPapers = [], examEvents = [];
+let collapsedSubjects = new Set();
+
+function today(){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",
+    year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function setStatus(msg, isErr = null){
+  const el = document.getElementById("status");
+  if (isErr === true) {
+    el.innerHTML = `⚠️ <b class="err">${msg}</b>`;
+  } else if (isErr === false) {
+    el.innerHTML = `✅ <b>${msg}</b>`;
+  } else {
+    el.textContent = msg;
+  }
+}
+
+let audioCtx=null;
+function ctx(){
+  audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function beep(freq, dur=0.12, type="sine", gainVal=0.06, when=0){
+  try{
+    const c=ctx(); const o=c.createOscillator(), g=c.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.value=gainVal;
+    o.connect(g); g.connect(c.destination);
+    const t0=c.currentTime+when;
+    o.start(t0);
+    g.gain.setValueAtTime(gainVal,t0);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.stop(t0+dur);
+  }catch(e){}
+}
+function happySound(){
+  const seq=[523,659,784,1046,1318];
+  seq.forEach((f,i)=>beep(f,.16,"sine",.07,i*.08));
+  setTimeout(()=>beep(1568,.25,"triangle",.05),420);
+  setTimeout(()=>beep(2093,.3,"sine",.04),520);
+}
+function sadSound(){
+  const seq=[392,330,262,196];
+  seq.forEach((f,i)=>beep(f,.25,"triangle",.07,i*.14));
+  setTimeout(()=>beep(130,.5,"sawtooth",.04),640);
+}
+function smallClick(){ beep(600,.06,"square",.03); }
+
+const GOOD_EMOJI=["🎊","☀️","🎉","🌸","💫","🌈","✨","🎈","🏆","🍎","🌙","🌺","⭐","🍒"];
+const BAD_EMOJI=["💔","😢","🌧","☔️","😭","🌩","🌩️","⚡️","👿","🌧️","💧"];
+
+function spawnEmojiRain(kind, count=60){
+  const layer=document.createElement("div");
+  layer.className="fx-layer";
+  document.body.appendChild(layer);
+  const set = kind==="good"?GOOD_EMOJI:BAD_EMOJI;
+  for(let i=0;i<count;i++){
+    const el=document.createElement("span");
+    el.className="fx-emoji";
+    el.textContent=set[Math.floor(Math.random()*set.length)];
+    el.style.left=Math.random()*100+"vw";
+    el.style.fontSize=(20+Math.random()*28)+"px";
+    el.style.animationDuration=(1.8+Math.random()*1.6)+"s";
+    el.style.animationDelay=(Math.random()*.6)+"s";
+    layer.appendChild(el);
+  }
+  setTimeout(()=>layer.remove(), 4200);
+}
+function spawnBubbles(count=40){
+  const layer=document.createElement("div");
+  layer.className="fx-layer";
+  document.body.appendChild(layer);
+  for(let i=0;i<count;i++){
+    const el=document.createElement("span");
+    el.className="fx-bubble";
+    const size=8+Math.random()*26;
+    el.style.width=size+"px"; el.style.height=size+"px";
+    el.style.left=Math.random()*100+"vw";
+    el.style.animationDuration=(2.2+Math.random()*1.8)+"s";
+    el.style.animationDelay=(Math.random()*.8)+"s";
+    layer.appendChild(el);
+  }
+  setTimeout(()=>layer.remove(), 4600);
+}
+function showCheer(text, kind="good"){
+  const el=document.createElement("div");
+  el.className="cheer "+(kind==="good"?"good":"bad");
+  el.textContent=text;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.style.transition="opacity .4s"; el.style.opacity="0"; }, 1600);
+  setTimeout(()=>el.remove(), 2100);
+}
+function celebrate(text="你真棒！表扬表扬！"){
+  showCheer(text,"good");
+  spawnEmojiRain("good");
+  spawnBubbles();
+  happySound();
+}
+function discourage(text="呜呜呜～不要偷懒啦"){
+  showCheer(text,"bad");
+  spawnEmojiRain("bad");
+  sadSound();
+}
+
+async function loadAll(){
+  setStatus("正在连接 Supabase…");
+  const [c,e,v] = await Promise.all([
+    db.from("study_custom_chapters").select("*").order("sort_order",{ascending:true}),
+    db.from("study_custom_chapter_events").select("*"),
+    db.from("study_vocabulary_manual").select("*")
+  ]);
+  if(c.error||e.error||v.error){
+    setStatus("读取失败：" + ((c.error||e.error||v.error).message), true);
+    return;
+  }
+  chapters=c.data||[]; events=e.data||[]; vocab=v.data||[];
+  setStatus("Supabase 连接正常", false);
+  renderChapters();
+}
+
+function counts(id){
+  const list = events.filter(x=>x.chapter_id===id);
+  return {
+    read: list.filter(x=>x.activity_type==="read").length,
+    practice: list.filter(x=>x.activity_type==="practice").length
+  };
+}
+
+
+function renderChapters(){
+  const box=document.getElementById("chapters");
+  let html="";
+  
+  SUBJECTS.forEach(subject=>{
+    const list = chapters.filter(c=>c.subject===subject);
+    const isCollapsed = collapsedSubjects.has(subject);
+    const importantChapters = list.filter(c => c.is_important);
+    // 判断是否有真正的阶段（排除“未分阶段”）
+    const hasStages = list.some(c => c.stage_name !== "未分阶段");
+    
+    let subjectTitleHTML = `<span>${esc(subject)}</span>`;
+
+    if (hasStages) {
+      // 如果有阶段，科目名称旁不放红旗
+      let stageFlagsHtml = "";
+      const stageCounts = {};
+      importantChapters.forEach(c => {
+        if (c.stage_name !== "未分阶段") {
+          stageCounts[c.stage_name] = (stageCounts[c.stage_name] || 0) + 1;
+        }
+      });
+      Object.entries(stageCounts).forEach(([stage, count]) => {
+        stageFlagsHtml += `<div style="font-size:11px; color:var(--muted); font-weight:normal; margin-top:4px;">
+          ${esc(stage)}: <span style="color:var(--important-color);">${'🚩'.repeat(count)}</span>
+        </div>`;
+      });
+      if (stageFlagsHtml) {
+        subjectTitleHTML = `<div><span>${esc(subject)}</span>${stageFlagsHtml}</div>`;
+      }
+    } else {
+      // 如果没分阶段，红旗直接放科目名字旁
+      if (importantChapters.length > 0) {
+        subjectTitleHTML = `<span>${esc(subject)} <span style="color:var(--important-color);">${'🚩'.repeat(importantChapters.length)}</span></span>`;
+      }
+    }
+
+    html += `<div class="subject-card">
+           <div class="subject-title" style="cursor:pointer;" data-toggle-subject="${subject}">
+        ${subjectTitleHTML}
+        <span style="font-size:10px;color:var(--muted);font-weight:500; white-space:nowrap; margin-left:10px;">
+          ${list.length} 章 ${isCollapsed ? '▶ 展开' : '▼ 折叠'}
+        </span>
+      </div>`;
+      
+    if(!list.length){ 
+      html += `<div class="msg">暂无章节</div></div>`; 
+      return; 
+    }
+    if(isCollapsed){ 
+      html += `</div>`; 
+      return; 
+    }
+
+    const groups = {};
+    list.forEach(c=>{(groups[c.stage_name]=groups[c.stage_name]||[]).push(c)});
+    
+    Object.entries(groups).forEach(([stage,items])=>{
+      // 阶段名称旁的红旗
+      const stageImportantCount = items.filter(c => c.is_important).length;
+      const stageFlags = stageImportantCount > 0 ? `<span style="font-size:12px; margin-left:6px; color:var(--important-color);">${'🚩'.repeat(stageImportantCount)}</span>` : '';
+
+      // 如果只是没分阶段，就不显示“未分阶段”这四个字
+      let stageTitle = stage === "未分阶段" ? "" : `<span>${esc(stage)} ${stageFlags}</span>`;
+
+      // 阶段折叠：只有真正分阶段的才允许折叠
+      const stageKey = `${subject}|${stage}`;
+      const canCollapseStage = stage !== "未分阶段";
+      const isStageCollapsed = canCollapseStage && collapsedSubjects.has(stageKey);
+
+      html += `<div class="group" data-stage-group="${esc(subject)}|${esc(stage)}">
+        <div class="group-title">
+          <span style="display:flex; align-items:center; gap:6px; ${canCollapseStage ? 'cursor:pointer;' : ''}" ${canCollapseStage ? `data-toggle-stage="${esc(stageKey)}"` : ''}>
+            ${stageTitle}
+            ${canCollapseStage ? `<span style="font-size:10px; color:var(--muted); font-weight:500; white-space:nowrap;">${isStageCollapsed ? '▶ 展开' : '▼ 折叠'}</span>` : ''}
+          </span>
+          <button class="small danger" data-delstage="${esc(subject)}|${esc(stage)}" ${stage === "未分阶段" ? 'style="display:none"' : ''}>删除阶段</button>
+        </div>`;
+        
+      if (isStageCollapsed) {
+        html += `</div>`; // 折叠时直接闭合 group，不渲染章节
+        return;
+      }
+
+      items.forEach(ch=>{
+        const n=counts(ch.id);
+        const rFinal = n.read>0 && n.read%STEP===0 ? 100 : (n.read%STEP)/STEP*100;
+        const pFinal = n.practice>0 && n.practice%STEP===0 ? 100 : (n.practice%STEP)/STEP*100;
+        
+        // 根据状态决定底色和标签
+        let chapterClass = "";
+        let tagHTML = "";
+        if (ch.is_mastered) {
+          chapterClass = "mastered";
+          tagHTML = '<span class="mastered-tag">🏅 已攻克</span>';
+           } else if (ch.is_important) {
+          chapterClass = "important";
+          const countText = ch.important_count > 0 ? `${ch.important_count}次` : '';
+          tagHTML = `<span class="important-tag">🚩重点${countText}</span>`;
+        }
+
+        // 备注按钮（放前面）
+        const noteBtn = ch.notes 
+          ? `<button class="small important-btn" data-note="${ch.id}" style="font-weight:bold;" title="点击编辑备注">📝有备注</button>`
+          : `<button class="small important-btn" data-note="${ch.id}" title="点击添加备注">备注</button>`;
+
+        // 重点按钮（放后面）
+        let btnHTML = "";
+        if (ch.is_mastered) {
+           btnHTML = `<button class="small important-btn" data-important="${ch.id}" data-current="false" style="color:#ffaa00;border-color:#ffd700;">重新标记重点</button>`;
+        } else if (ch.is_important) {
+           btnHTML = `<button class="small important-btn active" data-important="${ch.id}" data-current="true">取消重点</button>`;
+        } else {
+           btnHTML = `<button class="small important-btn" data-important="${ch.id}" data-current="false">🚩标为重点</button>`;
+        }
+
+        html += `<div class="chapter ${chapterClass}" data-chapter-id="${ch.id}">
+          <div class="chapter-head">
+            <span style="display:flex; align-items:center; gap:6px;">
+              <span class="drag-chapter-handle" style="color:var(--muted); cursor:grab; font-size:14px;" title="按住拖拽排序">⋮⋮</span>
+              ${esc(ch.chapter_name)}
+              ${tagHTML}
+            </span>
+            <div style="display:flex; gap:4px;">
+              ${btnHTML}
+              ${noteBtn}
+              <button class="small danger" data-delch="${ch.id}">删除</button>
+            </div>
+          </div>
+          
+          <div class="barline"><span class="barlabel">看书/复习</span>
+            <div class="track" data-track="${ch.id}-read">
+              <div class="fill read" style="width:${rFinal}%"></div>
+              <span class="bunny" style="left:${rFinal}%">🐰</span></div>
+              <span class="count" style="font-weight: bold; font-size: 14px; color: var(--navy);">${n.read}</span>
+            <button class="small" data-add="${ch.id}" data-type="read">看书 +1</button>
+            <button class="small undo" data-undo="${ch.id}" data-type="read">撤销</button></div>
+          <div class="barline"><span class="barlabel">做题</span>
+            <div class="track" data-track="${ch.id}-practice">
+              <div class="fill practice" style="width:${pFinal}%"></div>
+              <span class="bunny" style="left:${pFinal}%">🐰</span></div>
+                        <span class="count" style="font-weight: bold; font-size: 14px; color: var(--navy);">${n.practice}</span>
+            <button class="small" data-add="${ch.id}" data-type="practice">做题 +1</button>
+            <button class="small undo" data-undo="${ch.id}" data-type="practice">撤销</button></div>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    html += `</div>`;
+  });
+  
+  box.innerHTML=html;
+
+  box.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addEvent(b.dataset.add,b.dataset.type));
+  box.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>undoEvent(b.dataset.undo,b.dataset.type));
+    initChapterSortable();
+
+  box.querySelectorAll("[data-delch]").forEach(b=>b.onclick=()=>delChapter(b.dataset.delch));
+  box.querySelectorAll("[data-delstage]").forEach(b=>{
+    b.onclick=()=>{const [s,st]=b.dataset.delstage.split("|"); delStage(s,st);};
+  });
+  box.querySelectorAll("[data-important]").forEach(b=>{
+    b.onclick=()=>toggleImportant(b.dataset.important, b.dataset.current === 'true');
+  });
+  box.querySelectorAll("[data-note]").forEach(b=>{
+    b.onclick=()=>editNote(b.dataset.note);
+  });
+  box.querySelectorAll("[data-toggle-subject]").forEach(el=>{
+    el.onclick=()=>{
+      const subj = el.dataset.toggleSubject;
+      if(collapsedSubjects.has(subj)) collapsedSubjects.delete(subj);
+      else collapsedSubjects.add(subj);
+      renderChapters();
+      smallClick();
+    };
+  });
+  box.querySelectorAll("[data-toggle-stage]").forEach(el=>{
+    el.onclick=()=>{
+      const stageKey = el.dataset.toggleStage;
+      if(collapsedSubjects.has(stageKey)) collapsedSubjects.delete(stageKey);
+      else collapsedSubjects.add(stageKey);
+      renderChapters();
+      smallClick();
+    };
+  });
+}
+
+/* ========== 章节拖拽排序 ========== */
+let chapterOrderBackup = null; // 保存拖拽前的 [{id, sort_order}]
+
+function initChapterSortable(){
+  document.querySelectorAll("[data-stage-group]").forEach(group => {
+    new Sortable(group, {
+      animation: 150,
+      handle: '.drag-chapter-handle',
+      draggable: '.chapter',            // 只拖章节，不拖 group-title
+      ghostClass: 'sortable-ghost',
+      onStart: function(){
+        // 备份整个章节数组的 id 与 sort_order
+        chapterOrderBackup = chapters.map(c => ({ id: c.id, sort_order: c.sort_order }));
+      },
+      onEnd: async function(evt){
+        const stageKey = group.dataset.stageGroup;   // "科目|阶段"
+        const [subject, stage] = stageKey.split("|");
+
+        // 读取拖拽后该容器内的章节 id 顺序
+        const idsInGroup = Array.from(group.querySelectorAll("[data-chapter-id]"))
+          .map(el => el.dataset.chapterId);
+
+        // 该科目+阶段下的所有章节（包括其他阶段？不，只重排本阶段）
+        // 为了保持 sort_order 全局唯一且稳定，这里只重排本阶段的章节
+        const groupChapters = chapters.filter(c => c.subject === subject && c.stage_name === stage);
+        // 按拖拽后的顺序给它们重新分配 sort_order（用原 sort_order 的排序区间，简单起见从 1 递增）
+        const base = Math.min(...groupChapters.map(c => Number(c.sort_order) || 0)) || 1;
+        const updates = idsInGroup.map((id, i) => {
+          const ch = chapters.find(c => c.id === id);
+          if (ch) ch.sort_order = base + i;
+          return db.from("study_custom_chapters")
+            .update({ sort_order: base + i })
+            .eq("id", id);
+        });
+
+        await Promise.all(updates);
+
+        // 重新排序前端数组并渲染
+        chapters.sort((a, b) => (Number(a.sort_order)||0) - (Number(b.sort_order)||0));
+        renderChapters();
+        smallClick();
+      }
+    });
+  });
+}
+
+/* Ctrl+Z 撤销章节拖拽 */
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    if (!chapterOrderBackup) return;
+  
+    e.preventDefault();
+
+    // 恢复 sort_order
+    chapterOrderBackup.forEach(backup => {
+      const ch = chapters.find(c => c.id === backup.id);
+      if (ch) ch.sort_order = backup.sort_order;
+    });
+
+    // 写回数据库
+    const updates = chapterOrderBackup.map(b =>
+      db.from("study_custom_chapters").update({ sort_order: b.sort_order }).eq("id", b.id)
+    );
+    Promise.all(updates);
+
+    chapters.sort((a, b) => (Number(a.sort_order)||0) - (Number(b.sort_order)||0));
+    renderChapters();
+    smallClick();
+    chapterOrderBackup = null;
+  }
+});
+
+function animateTrack(chapterId, type, mode){
+  const track = document.querySelector(`[data-track="${chapterId}-${type}"]`);
+  if(!track) return;
+  const bunny = track.querySelector(".bunny");
+  track.classList.remove("shake");
+  bunny.classList.remove("jump","sad");
+  void track.offsetWidth;
+  track.classList.add("shake");
+  bunny.classList.add(mode==="add"?"jump":"sad");
+}
+
+const IMPORTANT_WORDS = [
+  "好好攻克它！",
+  "相信你可以啃下这块硬骨头！",
+  "我就不信多看几次还搞不定！",
+  "多看几次！一定拿下！",
+  "标记下来，你一定行！"
+];
+const GOOD_WORDS=["怎么这么厉害！！👏","太棒了！！牛B！👍",
+  "Damn, How did you do that, sis? You good for real.👏",
+  "That's my girl, that's what I'm talking about!👏",
+  "Nah, you good for real. Ain't no joke.👍",
+  "Girl, how the hell did you do that?👏",
+  "You made it!👏",
+  "Damn, you nailed it, girl!👏",
+  "Damn, that's crazy!👍"];
+const BAD_WORDS=[
+  "不要偷懒啦！","撤销了哦，下次加油！","没关系，再来一次！",
+  "You gotta be kidding me, girl.😕",
+  "Girl, what the hell was that?😠",
+  "Nah, you can't be serious right now.😕",
+  "Girl, you gotta be kidding me right now.😕",
+  "You gon' fix that shit, right?😠",
+  "Nah, girl, what the hell was that?😠",
+  "Girl, I love you, but what the hell?😕"
+];
+
+async function addEvent(chapterId,type){
+  smallClick();
+  const {data,error}=await db.from("study_custom_chapter_events")
+    .insert({chapter_id:chapterId,activity_type:type}).select().single();
+  if(error){alert("保存失败："+error.message);return}
+  events.push(data);
+  renderChapters();
+  animateTrack(chapterId, type, "add");
+  const word=GOOD_WORDS[Math.floor(Math.random()*GOOD_WORDS.length)];
+  celebrate(word);
+  const n = events.filter(e=>e.chapter_id===chapterId && e.activity_type===type).length;
+  if(n % STEP === 0){
+    setTimeout(()=>celebrate("🎉 满档啦！继续冲！"), 700);
+  }
+}
+
+async function toggleImportant(chapterId, isCurrentlyImportant){
+  const ch = chapters.find(c => c.id === chapterId);
+  if (!ch) return;
+
+  let newStatus = !isCurrentlyImportant;
+  let newMastered = ch.is_mastered || false;
+  let action = ""; 
+
+  if (!isCurrentlyImportant) {
+    const yes = confirm("是重点难点内容，需要重点关注吗？\n\n点「确定」= 标记为重点，以后多看几遍！");
+    if (!yes) return;
+    newStatus = true;
+    newMastered = false; 
+    action = "mark";
+  } else {
+    const isMastered = confirm("你取消重点标记，是因为已经攻克这个难点了吗？\n\n点「确定」= 🏅 标记为已攻克！\n点「取消」= 只是误触/暂时不看了");
+    if (isMastered) {
+      newStatus = false;
+      newMastered = true;
+      action = "mastered";
+    } else {
+      newStatus = false;
+      newMastered = false;
+      action = "cancel";
+    }
+  }
+
+  // 🌟 核心修改：让数据库自己去算增加！
+  if (action === "mark") {
+    // 如果是标记，让数据库执行 important_count = important_count + 1
+    // 如果是 null 或 0，都会正确变成 1
+    const newCount = (ch.important_count || 0) + 1;
+    const { error } = await db.from("study_custom_chapters")
+      .update({ 
+        is_important: newStatus, 
+        is_mastered: newMastered,
+        important_count: newCount 
+      })
+      .eq("id", chapterId);
+      
+    if(error) { alert("标记失败：" + error.message); return; }
+    ch.important_count = newCount;
+
+  } else {
+    // 如果是取消或攻克，次数保持原样，只更新状态
+    const { error } = await db.from("study_custom_chapters")
+      .update({ 
+        is_important: newStatus, 
+        is_mastered: newMastered 
+      })
+      .eq("id", chapterId);
+      
+    if(error) { alert("标记失败：" + error.message); return; }
+  }
+
+  // 更新前端缓存
+  ch.is_important = newStatus;
+  ch.is_mastered = newMastered;
+
+  renderChapters();
+
+  if (action === "mark") {
+    smallClick();
+    const word = IMPORTANT_WORDS[Math.floor(Math.random()*IMPORTANT_WORDS.length)];
+    celebrate(word);
+  } else if (action === "mastered") {
+    showCheer("🏅 太牛了！又啃下一块硬骨头！", "good");
+    spawnEmojiRain("good", 100);
+    spawnBubbles(60);
+    happySound();
+    setTimeout(happySound, 400);
+  } else {
+    smallClick();
+    showCheer("已取消标记，稳扎稳打！", "good");
+  }
+}
+
+async function undoEvent(chapterId,type){
+  const list = events.filter(e=>e.chapter_id===chapterId && e.activity_type===type);
+  if(!list.length){ alert("没有可撤销的记录。"); return; }
+  list.sort((a,b)=> new Date(b.created_at) - new Date(a.created_at));
+  const target = list[0];
+  const {error}=await db.from("study_custom_chapter_events").delete().eq("id",target.id);
+  if(error){alert("撤销失败："+error.message);return}
+  events = events.filter(e=>e.id!==target.id);
+  renderChapters();
+  animateTrack(chapterId, type, "undo");
+  discourage(BAD_WORDS[Math.floor(Math.random()*BAD_WORDS.length)]);
+}
+
+async function addChapter(){
+const subjInput = prompt("请选择科目（输入数字）：\n1 民法\n2 刑法", "1");
+  const idx = Number(subjInput) - 1;
+  if(!(idx>=0 && idx<SUBJECTS.length)){ alert("科目选择无效。"); return; }
+  const subject = SUBJECTS[idx];
+  const hasStage = confirm("这个章节是否属于某个阶段？\n\n点「确定」= 先填阶段名\n点「取消」= 不分阶段，直接填章节名");
+  let stage = "未分阶段";
+  if(hasStage){
+    const s = prompt(`「${subject}」的阶段名称`);
+    if(!s || !s.trim()) return;
+    stage = s.trim();
+  }
+  const chapter = prompt(`「${subject} / ${stage}」的章节名称`);
+  if(!chapter || !chapter.trim()) return;
+  const max=Math.max(0,...chapters.filter(c=>c.subject===subject).map(c=>Number(c.sort_order)||0));
+  const {data,error}=await db.from("study_custom_chapters").insert({
+    subject,stage_name:stage,chapter_name:chapter.trim(),sort_order:max+1
+  }).select().single();
+  if(error){alert("添加失败："+error.message);return}
+  chapters.push(data); renderChapters();
+}
+
+async function delChapter(id){
+  if(!confirm("删除这个章节及其全部进度？"))return;
+  const {error}=await db.from("study_custom_chapters").delete().eq("id",id);
+  if(error){alert("删除失败："+error.message);return}
+  chapters=chapters.filter(c=>c.id!==id);
+  events=events.filter(e=>e.chapter_id!==id);
+  renderChapters();
+}
+
+async function delStage(subject,stage){
+  if(!confirm(`删除「${subject} · ${stage}」阶段及全部章节？`))return;
+  const ids=chapters.filter(c=>c.subject===subject&&c.stage_name===stage).map(c=>c.id);
+  if(!ids.length)return;
+  const {error}=await db.from("study_custom_chapters").delete().in("id",ids);
+  if(error){alert("删除失败："+error.message);return}
+  chapters=chapters.filter(c=>!ids.includes(c.id));
+  events=events.filter(e=>!ids.includes(e.chapter_id));
+  renderChapters();
+}
+
+function vocabRecord(date){ return vocab.find(x=>x.study_date===date); }
+
+function streakCount(){
+  const map = new Map(vocab.map(v=>[v.study_date, v.completed]));
+  let count=0;
+  let d = new Date(today()+"T00:00:00");
+  if(!map.has(today())) d.setDate(d.getDate()-1);
+  while(true){
+    const key = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",
+      year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+    if(map.get(key)===true){ count++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return count;
+}
+function renderVocab(){
+  const t=today();
+  const month=t.slice(0,7);
+  const [y,m]=month.split("-").map(Number);
+  const days=new Date(y,m,0).getDate();
+  const first=new Date(y,m-1,1).getDay();
+  let html="";
+  for(let i=0;i<first;i++)html+='<div class="day empty-cell"></div>';
+  let done=0,missed=0;
+  for(let d=1;d<=days;d++){
+    const date=`${month}-${String(d).padStart(2,"0")}`;
+    const rec = vocabRecord(date);
+    
+   let st = "empty";
+
+if (rec && rec.completed === true) {
+  st = "done";
+} else if (rec && rec.completed === false) {
+  st = "missed";
+} else if (date < t) {
+  st = "missed";
+}
+    
+    if(st==="done")done++;
+    if(st==="missed")missed++;
+    const clickable = date<=t;
+    html += `<div class="day ${st} ${clickable?"":"disabled"}" ${clickable?`data-date="${date}"`:""}>
+      <span class="num">${d}</span>
+      <span class="info">${st==="done"?"已背":st==="missed"?"未背":"—"}</span></div>`;
+  }
+  document.getElementById("vocabCal").innerHTML=html;
+  const planned=done+missed;
+  document.getElementById("vocabSummary").innerHTML=
+    `<span>已背 <b>${done}</b> 天</span><span>未背 <b>${missed}</b> 天</span>
+     <span>完成率 <b>${planned?Math.round(done/planned*100):0}%</b></span>`;
+  document.querySelectorAll("[data-date]").forEach(el=>el.onclick=()=>askVocab(el.dataset.date));
+}
+
+function askVocab(date){
+  const rec = vocabRecord(date);
+  if(rec && rec.completed===true){
+    if(confirm("这一天已标记为“背了”。\n点「确定」撤销打卡（恢复灰色）\n点「取消」保持不变")){
+      removeVocab(date);
+    }
+    return;
+  }
+  if(rec && rec.completed===false){
+    if(confirm("这一天已标记为“没有背”。\n点「确定」改为“背了”（变绿）\n点「取消」保持不变")){
+      saveVocab(date, true);
+    }
+    return;
+  }
+  const yes = confirm("今天背单词了吗？\n\n点「确定」= 背了（变绿）\n点「取消」= 没有（变红）");
+  if(yes){ saveVocab(date,true); return; }
+  const s = streakCount();
+  const msg = s>0
+    ? `你已连续 ${s} 天背单词了，确定要“断更”吗？\n\n点「确定」= 仍然标记没背\n点「取消」= 我去背单词！`
+    : `确定今天不背单词吗？\n\n点「确定」= 标记没背\n点「取消」= 我再去背一下`;
+  if(confirm(msg)) saveVocab(date,false);
+  else {
+    showCheer("去背单词啦，加油！","good");
+    happySound();
+  }
+}
+
+async function saveVocab(date, completed){
+  // 先查一下这天有没有记录过时长，有就一起带上，别弄丢了
+  const existing = vocab.find(x => x.study_date === date);
+  const currentHours = existing ? existing.study_hours : 0;
+
+  const {data,error}=await db.from("study_vocabulary_manual")
+    .upsert({
+      study_date: date, 
+      completed: completed,
+      study_hours: currentHours // 把时长顺带传进去，确保不丢
+    },{onConflict:"study_date"}).select().single();
+    
+  if(error){alert("保存失败："+error.message);return}
+  
+  vocab = vocab.filter(x=>x.study_date!==date);
+  vocab.push(data);
+  renderVocab();
+  if(completed){
+    const word = GOOD_WORDS[Math.floor(Math.random()*GOOD_WORDS.length)];
+    celebrate(word);
+  }else{
+    const word = BAD_WORDS[Math.floor(Math.random()*BAD_WORDS.length)];
+    discourage(word);
+  }
+}
+
+async function removeVocab(date){
+  const {error}=await db.from("study_vocabulary_manual").delete().eq("study_date",date);
+  if(error){alert("撤销失败："+error.message);return}
+  vocab = vocab.filter(x=>x.study_date!==date);
+  renderVocab();
+}
+
+const THEMES=[
+  {cls:"", label:"蓝"},
+  {cls:"theme-orange", label:"橙"},
+  {cls:"theme-pink", label:"粉"}
+];
+function applyTheme(cls, label){
+  document.body.classList.remove(...THEMES.map(t=>t.cls).filter(Boolean));
+  if(cls) document.body.classList.add(cls);
+  document.getElementById("themeBtn").textContent="🎨 主题："+label;
+  localStorage.setItem("themeCls", cls);
+  localStorage.setItem("themeLabel", label);
+}
+let themeIdx = Math.max(0, THEMES.findIndex(t=>t.cls === (localStorage.getItem("themeCls")||"")));
+applyTheme(THEMES[themeIdx].cls, THEMES[themeIdx].label);
+document.getElementById("themeBtn").onclick=()=>{
+  themeIdx=(themeIdx+1)%THEMES.length;
+  const t=THEMES[themeIdx];
+  applyTheme(t.cls, t.label);
+  smallClick();
+};
+
+
+/* ---------- 备注功能 ---------- */
+/* ---------- 备注弹窗与保存 ---------- */
+function editNote(chapterId) {
+  const ch = chapters.find(c => c.id === chapterId);
+  if (!ch) return;
+
+  // 1. 创建遮罩层
+  const mask = document.createElement("div");
+  mask.style.cssText = "position:fixed;inset:0;background:rgba(30,40,60,0.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;transition:opacity 0.3s ease;";
+
+  // 2. 创建卡片
+  const box = document.createElement("div");
+  box.style.cssText = "background:var(--surface);width:90%;max-width:600px;border-radius:16px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.1);transform:translateY(20px);transition:transform 0.3s ease;display:flex;flex-direction:column;";
+  
+  // 3. 填入 HTML 结构（带有科目、章节名、大文本框）
+  box.innerHTML = `
+    <h3 style="margin:0 0 6px;color:var(--navy);font-size:18px;">📝 备注：${esc(ch.subject)} - ${esc(ch.chapter_name)}</h3>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 16px;">记录不熟的知识点、易错点或者复习提示。</p>
+    <textarea id="noteContent" style="width:100%;height:200px;padding:12px;border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:13px;line-height:1.6;resize:vertical;outline:none;transition:border-color 0.2s;" placeholder="在这里输入详细备注...">${esc(ch.notes || "")}</textarea>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+      <button id="cancelNote" style="background:#fff;border:1px solid var(--border);padding:8px 16px;border-radius:9px;cursor:pointer;font-size:13px;color:var(--text);transition:0.2s;">取消</button>
+      <button id="saveNote" class="primary" style="padding:8px 20px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:bold;color:#fff;background:var(--navy);border:none;transition:0.2s;">保存备注</button>
+    </div>
+  `;
+
+  mask.appendChild(box);
+  document.body.appendChild(mask);
+
+  // 4. 触发动画
+  requestAnimationFrame(() => {
+    mask.style.opacity = "1";
+    box.style.transform = "translateY(0)";
+  });
+
+  const textarea = box.querySelector("#noteContent");
+  // 聚焦并自动把光标放到最后
+  setTimeout(() => {
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  }, 100);
+
+  // 5. 关闭弹窗函数
+  const closeModal = () => {
+    mask.style.opacity = "0";
+    box.style.transform = "translateY(20px)";
+    setTimeout(() => document.body.removeChild(mask), 300);
+  };
+
+  box.querySelector("#cancelNote").onclick = closeModal;
+
+  // 6. 保存逻辑
+  box.querySelector("#saveNote").onclick = async () => {
+    const newNote = textarea.value.trim();
+    if (newNote === (ch.notes || "")) { closeModal(); return; } // 没改就不保存
+
+    const btn = box.querySelector("#saveNote");
+    btn.textContent = "保存中...";
+    btn.disabled = true;
+
+    const { error } = await db.from("study_custom_chapters")
+      .update({ notes: newNote })
+      .eq("id", chapterId);
+
+    if (error) {
+      alert("保存失败：" + error.message);
+      btn.textContent = "保存备注";
+      btn.disabled = false;
+      return;
+    }
+
+    ch.notes = newNote;
+    renderChapters();
+    closeModal();
+    
+    smallClick();
+    if (newNote) {
+      showCheer("备注已保存！", "good");
+    } else {
+      showCheer("已清空该备注", "good");
+    }
+  };
+
+  // 点击遮罩空白处关闭
+  mask.onclick = (e) => {
+    if (e.target === mask) closeModal();
+  };
+}
+
+/* ---------- 导出功能 ---------- */
+function exportData() {
+ const subjInput = prompt("请输入要导出的科目（输入数字）：\n0 导出全部科目\n1 民法\n2 刑法", "0");
+  if (subjInput === null) return;
+  
+  let targetSubject = null;
+  if (subjInput !== "0") {
+    const idx = Number(subjInput) - 1;
+    if(!(idx>=0 && idx<SUBJECTS.length)) { alert("科目选择无效。"); return; }
+    targetSubject = SUBJECTS[idx];
+  }
+  
+  // 1. 筛选数据
+  let exportList = targetSubject ? chapters.filter(c => c.subject === targetSubject) : [...chapters];
+  if (exportList.length === 0) { alert("该科目下暂无章节数据。"); return; }
+  
+  // 2. 核心排序：先按科目大类排，再按阶段排，最后按章节顺序排
+  exportList.sort((a, b) => {
+    if (!targetSubject) {
+      const subjIndexA = SUBJECTS.indexOf(a.subject);
+      const subjIndexB = SUBJECTS.indexOf(b.subject);
+      if (subjIndexA !== subjIndexB) return subjIndexA - subjIndexB;
+    }
+    if (a.stage_name !== b.stage_name) {
+      return a.stage_name.localeCompare(b.stage_name);
+    }
+    return (Number(a.sort_order)||0) - (Number(b.sort_order)||0);
+  });
+  
+  // 3. 拼接 CSV 内容
+  let csvContent = "\uFEFF科目,阶段,章节,看书/复习,做题,重点标记次数,备注内容\n";
+  
+  exportList.forEach(c => {
+    const n = counts(c.id); 
+    // 把备注里的双引号和换行处理一下，防止撑爆表格
+    const safeNote = (c.notes || "").replace(/"/g, '""').replace(/\n/g, " ");
+      const flagCount = c.important_count || 0;
+    csvContent += `"${c.subject}","${c.stage_name}","${c.chapter_name}",${n.read},${n.practice},${flagCount},"${safeNote}"\n`;
+  });
+  
+  // 4. 生成下载
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.setAttribute("href", url);
+  link.setAttribute("download", `初试学习记录导出_${today()}.csv`); 
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  
+  smallClick();
+  celebrate("导出成功！快去看看吧！");
+}
+
+// 绑定导出按钮
+document.getElementById("exportBtn").onclick = exportData;
+
+document.getElementById("addBtn").onclick=addChapter;
+document.getElementById("backBtn").onclick=()=>{ location.href="abe_dashboard.html"; };
+document.getElementById("fitnessBtn").onclick=()=>{ location.href="fitness.html"; };
+document.getElementById("resetKeyBtn").onclick=()=>{
+  localStorage.removeItem("accessKey");
+  location.reload();
+};
+/* ========== E模块：独立的学习时长计时器 ========== */
+let timerInterval = null;
+let timerSeconds = 0;
+let isTimerRunning = false;
+
+function formatTime(sec) {
+  const h = Math.floor(sec / 3600).toString().padStart(2, '0');
+  const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+  const s = (sec % 60).toString().padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
+// 统一渲染按钮顺序与状态的函数（绝对不乱）
+function updateTimerButtons(state) {
+  const container = document.getElementById("timerControls");
+  
+  // 基础按钮：手动补录（永远在最后）
+  const manualBtn = `<button class="primary" id="manualAddBtn" style="padding:8px 20px; font-weight:bold;">手动补录</button>`;
+  
+  let html = "";
+  
+  if (state === "idle") {
+    // 未开启
+    html = `
+      <button class="primary" id="startTimerBtn" style="padding:8px 20px; font-weight:bold;">开启计时</button>
+      ${manualBtn}
+    `;
+  } else if (state === "running") {
+    // 正在计时
+    html = `
+     <button class="primary" id="pauseTimerBtn" style="padding:8px 20px; font-weight:bold; background:#f59e0b; border-color:#f59e0b;">暂停计时</button>
+      <button class="primary" id="saveTimerBtn" style="padding:8px 20px; font-weight:bold; background:#10b981; border-color:#10b981;">保存时长</button>
+      <button class="primary" id="resetTimerBtn" style="padding:8px 20px; font-weight:bold; background:#ef4444; border-color:#ef4444;">清空时长</button>
+      ${manualBtn}
+    `;
+  } else if (state === "paused") {
+    // 暂停中
+    html = `
+      <button class="primary" id="startTimerBtn" style="padding:8px 20px; font-weight:bold;">继续计时</button>
+      <button class="primary" id="saveTimerBtn" style="padding:8px 20px; font-weight:bold; background:#10b981; border-color:#10b981;">保存时长</button>
+      <button class="primary" id="resetTimerBtn" style="padding:8px 20px; font-weight:bold; background:#ef4444; border-color:#ef4444;">清空时长</button>
+      ${manualBtn}
+    `;
+  }
+  
+  container.innerHTML = html;
+  bindTimerEvents();
+}
+
+// 每次重新渲染按钮后，重新绑定事件
+function bindTimerEvents() {
+  document.getElementById("startTimerBtn")?.addEventListener("click", () => {
+    if (isTimerRunning) return;
+    isTimerRunning = true;
+    updateTimerButtons("running"); // 变为 暂停、保存、清空、补录
+    
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      document.getElementById("timerDisplay").textContent = formatTime(timerSeconds);
+    }, 1000);
+  });
+
+  document.getElementById("pauseTimerBtn")?.addEventListener("click", () => {
+    if (!isTimerRunning) return;
+    isTimerRunning = false;
+    clearInterval(timerInterval);
+    updateTimerButtons("paused"); // 变为 继续、保存、清空、补录
+  });
+
+  document.getElementById("saveTimerBtn")?.addEventListener("click", async () => {
+    if (timerSeconds === 0) { alert("还没开始计时呢！"); return; }
+    
+    const confirmSave = confirm(`本次累计学习：${formatTime(timerSeconds)}\n确定要记录到今天（${today()}）吗？`);
+    if (!confirmSave) return;
+    
+    const todayStr = today();
+    // 🌟 核心修复：先查一下今天已有的总时长
+    const existing = vocab.find(x => x.study_date === todayStr);
+    const keepCompleted = existing ? existing.completed : false; 
+    
+    // 如果今天有记录，就把当前的秒数换算成小时，加上去；如果没有，就是这次的时间
+    const currentHours = existing ? (Number(existing.study_hours) || 0) : 0;
+    const newHoursToSave = Number((currentHours + timerSeconds / 3600).toFixed(2));
+
+    const { error } = await db.from("study_vocabulary_manual")
+      .upsert({ 
+        study_date: todayStr, 
+        study_hours: newHoursToSave, // 存入累加后的总时长
+        completed: keepCompleted 
+      }, { onConflict: "study_date" });
+      
+    if (error) { alert("保存失败：" + error.message); return; }
+    
+    clearInterval(timerInterval);
+    isTimerRunning = false;
+    timerSeconds = 0;
+    document.getElementById("timerDisplay").textContent = "00:00:00";
+    updateTimerButtons("idle"); // 恢复初始状态
+    
+    celebrate(`专注力爆表！今日累计学习：${newHoursToSave} 小时`);
+    await loadAll();
+    renderHoursCalendar();
+  });
+
+  document.getElementById("resetTimerBtn")?.addEventListener("click", () => {
+    const confirmReset = confirm("确定要清空当前计时吗？（如果还没保存，本次时长将会丢失）");
+    if (!confirmReset) return;
+    
+    clearInterval(timerInterval);
+    isTimerRunning = false;
+    timerSeconds = 0;
+    document.getElementById("timerDisplay").textContent = "00:00:00";
+    updateTimerButtons("idle"); // 恢复初始状态
+    
+    smallClick();
+    showCheer("已清空，可以重新开始啦！", "good");
+  });
+
+  document.getElementById("manualAddBtn")?.addEventListener("click", async () => {
+    const input = prompt("请输入要记录或调整的时长（小时）。\n支持小数。\n💡 正数（如 1.5）= 增加时长\n💡 负数（如 -1.5）= 扣除/减少时长");
+    // 🌟 核心修复 1：如果点取消，或者输入为空/纯空格，立刻 return 终止！
+    if (input === null || input.trim() === "") return;
+    
+    const hoursToAdd = Number(input);
+    if (isNaN(hoursToAdd) || hoursToAdd === 0) { alert("请输入有效数字！填正数增加，填负数扣除！"); return; }
+
+    const dateInput = prompt("要补录到哪一天？（格式：YYYY-MM-DD）\n直接点确定默认补录到【今天】。", today());
+    // 🌟 核心修复 2：如果日期点取消，立刻 return 终止！
+    if (dateInput === null) return;
+    
+    const targetDate = dateInput.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)) { alert("日期格式不对！"); return; }
+
+    const existing = vocab.find(x => x.study_date === targetDate);
+    const currentHours = existing ? (existing.study_hours || 0) : 0;
+    const keepCompleted = existing ? existing.completed : false;
+    const finalHours = Number((currentHours + hoursToAdd).toFixed(2));
+
+    const { error } = await db.from("study_vocabulary_manual")
+      .upsert({ 
+        study_date: targetDate, 
+        study_hours: finalHours,
+        completed: keepCompleted 
+      }, { onConflict: "study_date" });
+      
+    if (error) { alert("补录失败：" + error.message); return; }
+    
+    celebrate(`补录成功！${targetDate} 共学习 ${finalHours} 小时`);
+    await loadAll();
+    renderHoursCalendar();
+  });
+}
+
+// 初始化按钮状态
+updateTimerButtons("idle");
+
+
+function renderHoursCalendar() {
+  const t = today();
+  const month = t.slice(0, 7);
+  const [y, m] = month.split("-").map(Number);
+  const days = new Date(y, m, 0).getDate();
+  const first = new Date(y, m - 1, 1).getDay();
+
+  let html = "";
+
+  for (let i = 0; i < first; i++) {
+    html += '<div class="day empty-cell"></div>';
+  }
+
+  for (let d = 1; d <= days; d++) {
+    const date = `${month}-${String(d).padStart(2, "0")}`;
+    const rec = vocabRecord(date);
+
+    // E 只判断实际学习时长
+    const hours = rec ? Number(rec.study_hours) || 0 : 0;
+
+        const st = hours > 0 ? "done" : "empty";
+    // 🌟 新增：判断是不是未来的日子，未来的日子底色变浅
+    const disabledClass = date > t ? "disabled" : "";
+    
+    html += `<div class="day ${st} ${disabledClass}">
+        <span class="num">${d}</span>
+        <span class="info" style="font-size:11px;font-weight:bold;">
+          ${hours > 0 ? hours + "h" : "—"}
+        </span>
+      </div>`;
+  }
+
+  document.getElementById("hoursCal").innerHTML = html;
+}
+
+const originalLoadAll = loadAll;
+loadAll = async function() {
+  await originalLoadAll();
+  renderHoursCalendar();
+};
+
+renderHoursCalendar();
+
+/* ========== 终极悬浮考试倒计时 ========== */
+document.getElementById("countdownBtn").onclick = () => {
+  const picker = document.getElementById("hiddenDatePicker");
+  picker.value = "2026-12-20T08:30";
+  picker.showPicker();
+};
+
+document.getElementById("hiddenDatePicker").onchange = async (e) => {
+  const val = e.target.value;
+  if (!val) return;
+  
+  const targetDate = new Date(val).getTime();
+  const video = document.getElementById("pipVideo");
+  const canvas = document.createElement("canvas");
+  canvas.width = 260;
+  canvas.height = 140;
+  const ctx = canvas.getContext("2d");
+  
+  const stream = canvas.captureStream(1);
+  video.srcObject = stream;
+  video.muted = true;
+  
+    const drawCountdown = () => {
+    const now = new Date();
+    const nowTime = now.getTime();
+    const diff = targetDate - nowTime;
+    const cx = canvas.width / 2;   // 用实际宽度算中心，永远居中
+    ctx.fillStyle = "#111827"; 
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    
+    if (diff <= 0) {
+      ctx.fillStyle = "#48a982";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText("🎉 目标已到！", cx, 55);
+    } else {
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+      
+      ctx.fillStyle = "#cbd5e1"; 
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText("距离目标还有", cx, 20);
+      
+      ctx.fillStyle = "#ff9800"; 
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`${days} 天`, cx, 52);
+      
+      ctx.fillStyle = "#ff9800";
+      ctx.font = "bold 20px monospace"; 
+      ctx.fillText(`${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`, cx, 82);
+      
+      // 当前时间显示
+      ctx.fillStyle = "#64748b";
+      ctx.font = "bold 11px sans-serif";
+      const nowStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      ctx.fillText(nowStr, cx, 112);
+      
+      // 底部细分割线（也按中心对齐，左右各留 52px）
+      ctx.strokeStyle = "#1f2937";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - 94, 98);
+      ctx.lineTo(cx + 94, 98);
+      ctx.stroke();
+    }
+  }
+
+  drawCountdown();
+  
+  try {
+    await video.play();
+    if (document.pictureInPictureEnabled) {
+      await video.requestPictureInPicture();
+      setInterval(drawCountdown, 1000);
+      showCheer("悬浮倒计时已开启！", "good");
+    } else {
+      alert("你的浏览器不支持画中画功能。");
+    }
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+
+// ========== C模块：一键折叠/展开所有科目 ==========
+document.getElementById("toggleAllChaptersBtn").onclick = function() {
+  const activeSubjects = SUBJECTS.filter(s => chapters.some(c => c.subject === s));
+  const isAllCollapsed = activeSubjects.every(s => collapsedSubjects.has(s));
+  
+  if (isAllCollapsed) {
+    collapsedSubjects.clear();
+    this.textContent = "▼ 折叠";
+  } else {
+    collapsedSubjects.clear();
+    activeSubjects.forEach(s => collapsedSubjects.add(s));
+    // 同时把所有阶段也折叠起来
+    chapters.forEach(c => {
+      if (c.stage_name && c.stage_name !== "未分阶段") {
+        collapsedSubjects.add(`${c.subject}|${c.stage_name}`);
+      }
+    });
+    this.textContent = "▶ 展开";
+  }
+  
+  renderChapters();
+  smallClick();
+};
+
+/* ========== 计时中刷新拦截 ========== */
+// 判断当前是否处于“计时中”或“暂停但未保存”的状态
+function isTimerActiveUnsaved() {
+  // timerSeconds > 0 表示已经跑过时间、还没保存（保存后会归零）
+  // isTimerRunning 表示正在跑；暂停时 isTimerRunning=false 但 timerSeconds 仍 > 0
+  return timerSeconds > 0;
+}
+
+window.addEventListener("beforeunload", function (e) {
+  if (isTimerActiveUnsaved()) {
+    // 现代浏览器只显示这句提示，不允许自定义按钮文字
+    e.preventDefault();
+    e.returnValue = "正在计时中，确定要刷新吗？刷新后本次未保存的计时会丢失！";
+    return e.returnValue;
+  }
+});
+
+/* ========== 趣味抽盲盒功能（章节 & 真题通用） ========== */
+// 放射状星星特效（原地爆炸版）
+function explodeStars(x, y) {
+  const stars = ["✨", "⭐", "🌟", "💫", "🎉", "🎊"];
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement("div");
+    el.className = "fx-star";
+    el.textContent = stars[Math.floor(Math.random() * stars.length)];
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 50 + Math.random() * 200; 
+    const tx = Math.cos(angle) * distance;
+    const ty = Math.sin(angle) * distance;
+    const rot = (Math.random() - 0.5) * 720; 
+    
+    el.style.setProperty('--tx', `${tx}px`);
+    el.style.setProperty('--ty', `${ty}px`);
+    el.style.setProperty('--rot', `${rot}deg`);
+    el.style.animationDelay = (Math.random() * 0.1) + "s"; 
+    
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+}
+
+// 统一的抽盲盒弹窗展示函数
+function showLotteryModal(title, contentHTML, onShow, hideClose = false) {
+  const modal = document.createElement("div");
+  modal.className = "lottery-modal";
+  
+  // 如果 hideClose 为 true，就不显示底部的关闭按钮
+  const closeBtnHTML = hideClose ? '' : `<button class="lottery-close-btn" id="closeLotteryBtn" style="font-weight: 900; font-size: 18px;">我搞定啦，关闭！</button>`;
+  
+  modal.innerHTML = `
+    <div class="lottery-box">
+      <div class="lottery-title">${title}</div>
+      <div class="lottery-content">
+        ${contentHTML}
+      </div>
+      ${closeBtnHTML}
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+  
+  requestAnimationFrame(() => {
+    modal.style.opacity = "1";
+    modal.querySelector(".lottery-box").style.transform = "translateY(0) scale(1)";
+    if (onShow) onShow(modal); 
+  });
+
+  // 只有当关闭按钮存在时，才绑定关闭逻辑
+  const closeBtn = document.getElementById("closeLotteryBtn");
+  if (closeBtn) {
+    closeBtn.onclick = (evt) => {
+      const rect = evt.target.getBoundingClientRect();
+      explodeStars(rect.left + rect.width / 2, rect.top + rect.height / 2); 
+
+      modal.style.opacity = "0";
+      modal.querySelector(".lottery-box").style.transform = "translateY(30px) scale(0.9)";
+      setTimeout(() => modal.remove(), 300);
+
+      const word = GOOD_WORDS[Math.floor(Math.random() * GOOD_WORDS.length)];
+      celebrate(word);
+      
+      setTimeout(() => {
+        showCheer("看完记得点击相应的「+1」哦！");
+      }, 1800);
+    };
+  }
+
+  // 如果没有关闭按钮，点击遮罩层也不让它关（必须选一个）
+  modal.onclick = (evt) => {
+    if (evt.target === modal && !hideClose) closeBtn.click();
+  };
+}
+
+// 1. 章节抽盲盒
+// 1. 章节抽盲盒（带分类选择，彻底替换旧逻辑）
+document.getElementById("lotteryBtn").onclick = (e) => {
+  smallClick(); 
+  beep(880, 0.1, "sine", 0.08);
+  setTimeout(() => beep(1200, 0.15, "triangle", 0.08), 100);
+  explodeStars(e.clientX, e.clientY);
+
+  if (chapters.length === 0) {
+    alert("还没有添加任何章节哦，快去添加吧！");
+    return;
+  }
+
+  // 弹窗问：要不要分科目。注意最后一个参数 true，表示隐藏“我搞定啦”按钮
+  const selectHTML = `
+    <p style="margin-bottom: 20px;">想要怎么抽呢？</p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="lottery-close-btn" id="btnRandomAll" style="padding:10px; font-size:16px; background:var(--important-color);">🎲 随机抽（所有科目）</button>
+      <button class="lottery-close-btn" id="btnSelectSubject" style="padding:10px; font-size:16px; background:var(--important-color);">🎯 指定科目抽</button>
+    </div>
+  `;
+
+  showLotteryModal("🎊 抽盲盒设置", selectHTML, (modal) => {
+    document.getElementById("btnRandomAll").onclick = () => {
+      modal.remove();
+      startRollLottery(chapters);
+    };
+    
+    document.getElementById("btnSelectSubject").onclick = () => {
+      modal.remove();
+      showSubjectSelection();
+    };
+  }, true); // 👈 隐藏多余的关闭按钮
+};
+
+// 真正抽奖的通用函数
+function startRollLottery(pool) {
+  if (pool.length === 0) {
+    alert("这个范围里没有章节哦！");
+    return;
+  }
+  
+  // 抽中时，在屏幕正中央炸开星星
+  explodeStars(window.innerWidth / 2, window.innerHeight / 2);
+
+  const randomCh = pool[Math.floor(Math.random() * pool.length)];
+  let stageText = (randomCh.stage_name && randomCh.stage_name !== "未分阶段") 
+    ? `【${esc(randomCh.stage_name)}】阶段` : `的`;
+
+  const contentHTML = `
+    本次抽到的内容是：<br><br>
+    <span style="font-size: 16px; color: var(--navy);">${esc(randomCh.subject)}</span> 科目 ${stageText} <br>
+    <span class="lottery-highlight">《${esc(randomCh.chapter_name)}》</span><br><br>
+    还记得相关的内容吗？<br>快去看看书或者做做题吧！
+  `;
+  showLotteryModal("🎊 恭喜你抽中盲盒！", contentHTML);
+}
+
+
+// 科目选择菜单
+function showSubjectSelection() {
+  const activeSubjects = SUBJECTS.filter(sub => chapters.some(c => c.subject === sub));
+  
+  let buttonsHTML = `
+    <p style="margin-bottom: 16px; font-weight: bold;">请选择你要专攻的科目：</p>
+    <div style="display:flex; flex-direction:column; gap:14px; padding: 4px;">
+  `;
+  
+  activeSubjects.forEach(sub => {
+    buttonsHTML += `
+      <button class="lottery-close-btn sub-select-btn" data-sub="${sub}" 
+        style="padding: 10px 16px; font-size: 16px; font-weight: 600; width: 100%;">
+        ${esc(sub)}
+      </button>`;
+  });
+  buttonsHTML += `</div>`;
+
+  showLotteryModal("🎯 选择科目", buttonsHTML, (modal) => {
+    // 给每个科目按钮绑定点击事件
+    modal.querySelectorAll(".sub-select-btn").forEach(btn => {
+      btn.onclick = (e) => {
+        const subName = e.currentTarget.dataset.sub;
+        modal.remove(); 
+        const filteredChapters = chapters.filter(c => c.subject === subName);
+        startRollLottery(filteredChapters); 
+      };
+    });
+  }, true); // 隐藏底部的“我搞定啦”按钮
+}
+
+
+
+/* ========== 抽盲盒逻辑结束 ========== */
+
+function ensureAccessKey(){
+  let key = localStorage.getItem("accessKey");
+  if(!key){
+    key = prompt("请输入访问口令：");
+    if(!key){ alert("没有口令无法读取数据"); return false; }
+    localStorage.setItem("accessKey", key);
+  }
+  return true;
+}
+if(ensureAccessKey())
+loadAll();
+</script>
+</body>
+</html>
